@@ -20,3 +20,4 @@ return {
 	LowPriority = 4,
 	IdlePriority = 5,
 }
+

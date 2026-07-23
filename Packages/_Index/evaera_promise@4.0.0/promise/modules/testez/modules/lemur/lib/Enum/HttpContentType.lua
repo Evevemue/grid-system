@@ -10,3 +10,4 @@ return createEnum(
 		TextXml = 4,
 	}
 )
+

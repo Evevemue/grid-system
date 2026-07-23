@@ -21,3 +21,4 @@ local function preventExtensions<T>(t: T & (Object | Array<any>)): T
 end
 
 return preventExtensions
+

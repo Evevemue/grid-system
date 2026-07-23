@@ -474,3 +474,4 @@ return {
 	describeFunctionComponentFrame = describeFunctionComponentFrame,
 	describeUnknownElementTypeFrameInDEV = describeUnknownElementTypeFrameInDEV,
 }
+

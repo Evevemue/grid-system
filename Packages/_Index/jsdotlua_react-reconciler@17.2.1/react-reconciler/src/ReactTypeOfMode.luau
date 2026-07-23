@@ -21,3 +21,4 @@ return {
 	ProfileMode = 0b01000,
 	DebugTracingMode = 0b10000,
 }
+

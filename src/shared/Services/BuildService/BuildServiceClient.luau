@@ -22,7 +22,7 @@ export type BuildMode = "None" | "Placing" | "Destroying"
 
 local currentGridPos: Grid2? = nil
 
-local selectedBuildingType: string? = nil
+local selectedbuildingId: string? = nil
 
 local oldGhostPos: string
 
@@ -96,10 +96,10 @@ function BuildServiceClient.init(self: BuildServiceClient): ()
 				self.networker:fire("removeBuilding", { X = gridX, Z = gridZ })
 			end
 
-			if not selectedBuildingType then
+			if not selectedbuildingId then
 				return
 			end
-			self.networker:fire("placeBuilding", selectedBuildingType, currentGridPos, currentRotation)
+			self.networker:fire("placeBuilding", selectedbuildingId, currentGridPos, currentRotation)
 		end
 	end))
 end
@@ -123,7 +123,7 @@ function BuildServiceClient:stopBuilding(...)
 		ghost = nil
 	end
 
-	selectedBuildingType = nil
+	selectedbuildingId = nil
 
 	setMode("None")
 end
@@ -148,7 +148,7 @@ function BuildServiceClient.startDestroying(self: BuildServiceClient): ()
 	end
 
 	isDestroying = true
-	selectedBuildingType = nil
+	selectedbuildingId = nil
 
 	if ghost then
 		ghost:Destroy()
@@ -198,12 +198,12 @@ function BuildServiceClient.handleRotate(_self: BuildServiceClient, _actionName,
 end
 
 function BuildServiceClient.updateGhostPosition(ghostModel: Model): ()
-	if not selectedBuildingType then
+	if not selectedbuildingId then
 		return
 	end
 	local mousePos = mouse.Hit.Position
 
-	local size = BuildingDefinitions.Definitions[selectedBuildingType].Size
+	local size = BuildingDefinitions.Definitions[selectedbuildingId].Size
 	currentGridPos = GridUtils.getBuildingOrigin(mousePos, size)
 	if not currentGridPos then
 		return
@@ -222,7 +222,7 @@ function BuildServiceClient.updateGhostPosition(ghostModel: Model): ()
 	BuildServiceUtils.tweenModel(ghostModel, CFrame.new(worldPos) * CFrame.Angles(0, rotationRad, 0))
 
 	local cellsNeeded =
-		GridUtils.getOccupiedCells(currentGridPos, BuildingDefinitions.Definitions[selectedBuildingType].Size)
+		GridUtils.getOccupiedCells(currentGridPos, BuildingDefinitions.Definitions[selectedbuildingId].Size)
 
 	local blocked = false
 	for _, cell in cellsNeeded do
@@ -239,11 +239,11 @@ function BuildServiceClient.switchBuilding(self: BuildServiceClient, buildingId:
 	if isDestroying then
 		isDestroying = false
 	end
-	if buildingId == selectedBuildingType then
+	if buildingId == selectedbuildingId then
 		return
 	end
 
-	selectedBuildingType = buildingId
+	selectedbuildingId = buildingId
 
 	setMode("Placing")
 

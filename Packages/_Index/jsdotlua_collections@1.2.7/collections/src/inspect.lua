@@ -225,3 +225,4 @@ function getObjectTag(_object): string
 end
 
 return inspect
+

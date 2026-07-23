@@ -31,3 +31,4 @@ local function invariant(condition, format, ...)
 end
 
 return invariant
+

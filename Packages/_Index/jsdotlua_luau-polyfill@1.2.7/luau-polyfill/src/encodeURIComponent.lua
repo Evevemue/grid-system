@@ -39,3 +39,4 @@ local function encodeURIComponent(value: string): string
 end
 
 return encodeURIComponent
+

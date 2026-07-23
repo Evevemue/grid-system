@@ -16,3 +16,4 @@ describe("fs", function()
 		assert.is_true(#contents > 0)
 	end)
 end)
+

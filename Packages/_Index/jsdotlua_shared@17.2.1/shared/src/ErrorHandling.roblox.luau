@@ -104,3 +104,4 @@ return {
 	-- Used only by tests
 	__ERROR_DIVIDER = DIVIDER,
 }
+

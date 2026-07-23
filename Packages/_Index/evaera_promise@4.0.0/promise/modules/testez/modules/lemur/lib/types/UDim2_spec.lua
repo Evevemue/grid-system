@@ -115,3 +115,4 @@ describe("types.UDim2", function()
 		assert.are.same({100, 200, 300, 400}, extractUDim2(udimA:Lerp(udimB, 1)))
 	end)
 end)
+

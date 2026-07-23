@@ -31,3 +31,4 @@ num = tonumber(value) or NaN -- works because 0 is truthy in Lua
 
 	return retval
 end
+

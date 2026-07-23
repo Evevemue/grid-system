@@ -71,3 +71,4 @@ TextLabel.properties.TextYAlignment = InstanceProperty.enum(TextYAlignment, {
 })
 
 return TextLabel
+

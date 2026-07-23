@@ -34,3 +34,4 @@ return {
 	cloneHiddenInstance = shim,
 	cloneHiddenTextInstance = shim,
 }
+

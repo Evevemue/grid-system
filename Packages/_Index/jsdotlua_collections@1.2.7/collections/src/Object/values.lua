@@ -25,3 +25,4 @@ return function<T>(value: { [string]: T } | Array<T> | string): Array<T> | Array
 
 	return array
 end
+

@@ -172,3 +172,4 @@ local function BuildingTile(props: TileProps)
 end
 
 return BuildingTile
+

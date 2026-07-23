@@ -16,8 +16,8 @@ function BuildServiceUtils.createHighlight(): Highlight
 	return highlight
 end
 
-function BuildServiceUtils.createGhostModel(buildingType: string): Model
-	local ghostModel = buildings:FindFirstChild(buildingType):Clone()
+function BuildServiceUtils.createGhostModel(buildingId: string): Model
+	local ghostModel = buildings:FindFirstChild(buildingId):Clone()
 	for _, part in ghostModel:GetDescendants() do
 		if not part:IsA("Part") then
 			continue
@@ -69,3 +69,4 @@ function BuildServiceUtils.tweenModel(model: Model, targetCFrame: CFrame): ()
 end
 
 return table.freeze(BuildServiceUtils)
+

@@ -26,3 +26,4 @@ return function<T>(array: Array<T>, searchElement: T, fromIndex: number?): numbe
 
 	return -1
 end
+

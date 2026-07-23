@@ -574,3 +574,4 @@ export type ObserveVisibleRectsCallback = (
 -- end
 
 return exports
+

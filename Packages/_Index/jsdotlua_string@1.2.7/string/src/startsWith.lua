@@ -17,3 +17,4 @@ local function startsWith(value: string, substring: string, position: number?): 
 end
 
 return startsWith
+

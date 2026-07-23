@@ -36,3 +36,4 @@ return function<T, U>(t: Array<T>, callback: callbackFn<T> | callbackFnWithThisA
 		k += 1
 	end
 end
+

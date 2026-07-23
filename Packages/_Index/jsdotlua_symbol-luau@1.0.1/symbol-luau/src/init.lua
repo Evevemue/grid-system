@@ -20,3 +20,4 @@ local SymbolObject = setmetatable({}, {
 SymbolObject.for_ = GlobalRegistry.getOrInit
 
 return SymbolObject
+

@@ -34,3 +34,4 @@ lastIndex = tonumber(lastIndexStr) or NaN -- this works because 0 is truthy in L
 end
 
 return slice
+

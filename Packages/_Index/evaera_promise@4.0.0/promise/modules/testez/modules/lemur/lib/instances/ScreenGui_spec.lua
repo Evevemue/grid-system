@@ -23,3 +23,4 @@ describe("instances.ScreenGui", function()
 		assert.equals(instance.ZIndexBehavior.EnumType, ZIndexBehavior)
 	end)
 end)
+

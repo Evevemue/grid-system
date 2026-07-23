@@ -362,3 +362,4 @@ export type Dispatcher = Shared.Dispatcher
 
 -- deviation: Return something so that the module system is happy
 return {}
+

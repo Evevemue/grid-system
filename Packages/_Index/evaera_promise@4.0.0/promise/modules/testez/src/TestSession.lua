@@ -228,3 +228,4 @@ function TestSession:setStatusFromChildren()
 end
 
 return TestSession
+

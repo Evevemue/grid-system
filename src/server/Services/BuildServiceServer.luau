@@ -11,7 +11,7 @@ local BuildServiceUtils = require(RS.Shared.Services.BuildService.BuildServiceUt
 
 local Building = require(RS.Shared.Classes.Building)
 
-local buildings = RS:WaitForChild("Assets"):WaitForChild("Buildings")
+local buildingsAssets = RS:WaitForChild("Assets"):WaitForChild("Buildings")
 
 type Grid2 = GridUtils.Grid2
 type Building = Building.Building
@@ -19,19 +19,20 @@ type Building = Building.Building
 local BuildServiceServer = {}
 
 local placedBuildings: { [string]: Building } = {}
+local buildings: { [Building]: boolean } = {}
 
 local function gridKey(gridPos: Grid2): string
 	return gridPos.X .. "," .. gridPos.Z
 end
 
-local function spawnBuildingModel(buildingType: string, gridPos: Grid2, rotation: number, animate: boolean): Building
-	local buildingModel = buildings:FindFirstChild(buildingType):Clone()
-	local worldPos = GridUtils.originToCenterWorld(gridPos, BuildingDefinitions.Definitions[buildingType].Size)
+local function spawnBuildingModel(buildingId: string, gridPos: Grid2, rotation: number, animate: boolean): Building
+	local buildingModel = buildingsAssets:FindFirstChild(buildingId):Clone()
+	local worldPos = GridUtils.originToCenterWorld(gridPos, BuildingDefinitions.Definitions[buildingId].Size)
 	local rotationRad = math.rad(rotation)
 
 	buildingModel:SetAttribute("GridX", gridPos.X)
 	buildingModel:SetAttribute("GridZ", gridPos.Z)
-	buildingModel:SetAttribute("BuildingType", buildingType)
+	buildingModel:SetAttribute("BuildingId", buildingId)
 	buildingModel:SetAttribute("Rotation", rotation)
 
 	if animate then
@@ -44,7 +45,11 @@ local function spawnBuildingModel(buildingType: string, gridPos: Grid2, rotation
 	buildingModel.Parent = workspace
 	CollectionService:AddTag(buildingModel, "Building")
 
-	return Building.new(buildingModel, buildingType, gridPos, rotation)
+	local newBuilding = Building.new(buildingModel, buildingId, gridPos, rotation)
+
+	buildings[newBuilding] = true
+
+	return newBuilding
 end
 
 local function loadPlayerBuildings(plr: Player, networker): ()
@@ -57,12 +62,12 @@ local function loadPlayerBuildings(plr: Player, networker): ()
 
 	for _, saved in savedBuildings do
 		local gridPos: Grid2 = { X = saved.gridX, Z = saved.gridZ }
-		local definition = BuildingDefinitions.Definitions[saved.buildingType]
+		local definition = BuildingDefinitions.Definitions[saved.buildingId]
 		if not definition then
 			continue
 		end
 
-		local newBuilding = spawnBuildingModel(saved.buildingType, gridPos, saved.rotation, false)
+		local newBuilding = spawnBuildingModel(saved.buildingId, gridPos, saved.rotation, false)
 
 		local cells = newBuilding:getOccupiedCells()
 		for _, cell in cells do
@@ -76,25 +81,25 @@ end
 function BuildServiceServer.placeBuilding(
 	self: BuildServiceServer,
 	plr: Player,
-	buildingType: string,
+	buildingId: string,
 	gridPos: Grid2,
 	rotation: number
 ): ()
-	if not buildingType or not gridPos or not BuildingDefinitions.Definitions[buildingType] then
+	if not buildingId or not gridPos or not BuildingDefinitions.Definitions[buildingId] then
 		warn("Invalid building type or grid position")
 		return
 	end
 
 	-- check if enough money
 	local plrCash = DataService:get(plr, "cash")
-	local cost = BuildingDefinitions.Definitions[buildingType].Cost
+	local cost = BuildingDefinitions.Definitions[buildingId].Cost
 	if plrCash < cost then
 		return
 	end
 
 	-- check if can place
 
-	local cellsNeeded = GridUtils.getOccupiedCells(gridPos, BuildingDefinitions.Definitions[buildingType].Size)
+	local cellsNeeded = GridUtils.getOccupiedCells(gridPos, BuildingDefinitions.Definitions[buildingId].Size)
 
 	for _, cell in cellsNeeded do
 		if placedBuildings[gridKey(cell)] ~= nil then
@@ -110,7 +115,7 @@ function BuildServiceServer.placeBuilding(
 	end)
 
 	--spawn
-	local newBuilding = spawnBuildingModel(buildingType, gridPos, rotation, true)
+	local newBuilding = spawnBuildingModel(buildingId, gridPos, rotation, true)
 
 	for _, cell in newBuilding:getOccupiedCells() do
 		placedBuildings[gridKey(cell)] = newBuilding
@@ -118,7 +123,7 @@ function BuildServiceServer.placeBuilding(
 
 	--save to datastores
 	DataService:arrayInsert(plr, "buildings", {
-		buildingType = buildingType,
+		buildingId = buildingId,
 		gridX = gridPos.X,
 		gridZ = gridPos.Z,
 		rotation = rotation,
@@ -150,7 +155,9 @@ function BuildServiceServer.removeBuilding(self: BuildServiceServer, plr: Player
 		DataService:arrayRemove(plr, "buildings", indexToRemove)
 	end
 
-	local def = BuildingDefinitions.Definitions[building.buildingType]
+	local def = BuildingDefinitions.Definitions[building.buildingId]
+
+	buildings[building] = nil
 
 	building:remove()
 	DataService:update(plr, "cash", function(c)
@@ -160,6 +167,14 @@ function BuildServiceServer.removeBuilding(self: BuildServiceServer, plr: Player
 	self.networker:fireAll("cellsFreed", cells)
 
 	return true
+end
+
+function BuildServiceServer.getBuildings(): { [Building]: boolean }
+	return buildings
+end
+
+function BuildServiceServer.getBuildingAt(gridPos: Grid2): Building?
+	return placedBuildings[gridKey(gridPos)]
 end
 
 function BuildServiceServer.init(self: BuildServiceServer): ()
@@ -178,3 +193,4 @@ type BuildServiceServer = typeof(BuildServiceServer) & {
 }
 
 return BuildServiceServer :: BuildServiceServer
+

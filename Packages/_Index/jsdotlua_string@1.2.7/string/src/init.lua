@@ -16,3 +16,4 @@ return {
 	trimRight = require(script:WaitForChild('trimEnd')),
 	trimLeft = require(script:WaitForChild('trimStart')),
 }
+

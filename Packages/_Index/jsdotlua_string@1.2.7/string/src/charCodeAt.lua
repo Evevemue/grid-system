@@ -34,3 +34,4 @@ return function(str: string, index: number): number
 
 	return value
 end
+

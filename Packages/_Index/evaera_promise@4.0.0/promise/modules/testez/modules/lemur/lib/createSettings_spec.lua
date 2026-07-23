@@ -89,3 +89,4 @@ describe("functions.settings", function()
 		end)
 	end)
 end)
+

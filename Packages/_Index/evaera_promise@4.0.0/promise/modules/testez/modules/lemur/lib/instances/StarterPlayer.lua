@@ -10,3 +10,4 @@ function StarterPlayer:init(instance)
 end
 
 return StarterPlayer
+

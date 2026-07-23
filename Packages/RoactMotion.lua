@@ -3,3 +3,4 @@ export type Transition = REQUIRED_MODULE.Transition
 export type Animation = REQUIRED_MODULE.Animation 
 export type Controller = REQUIRED_MODULE.Controller 
 return REQUIRED_MODULE
+

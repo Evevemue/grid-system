@@ -5,3 +5,4 @@ export type FiberRoot = REQUIRED_MODULE.FiberRoot
 export type UpdateQueue<T> = REQUIRED_MODULE.UpdateQueue<T>
 export type RootTag = REQUIRED_MODULE.RootTag 
 return REQUIRED_MODULE
+

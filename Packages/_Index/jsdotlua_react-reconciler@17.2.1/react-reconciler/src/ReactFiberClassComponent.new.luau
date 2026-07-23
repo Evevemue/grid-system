@@ -1428,3 +1428,4 @@ return {
 	-- deviation: this should be safe to export, since it gets assigned only once
 	emptyRefsObject = emptyRefsObject,
 }
+

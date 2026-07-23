@@ -54,3 +54,4 @@ return {
 		assert(child.foo == nil, string.format("Got %s, expected nil", tostring(parent.foo)))
 	end,
 }
+

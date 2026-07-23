@@ -19,3 +19,4 @@ local function coerceToTable(mapLike: Map<any, any> | Table<any, any>): Table<an
 end
 
 return coerceToTable
+

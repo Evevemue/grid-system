@@ -40,3 +40,4 @@ return function<T>(t: Array<T>, start_idx: number?, end_idx: number?): Array<T>
 
 	return slice
 end
+

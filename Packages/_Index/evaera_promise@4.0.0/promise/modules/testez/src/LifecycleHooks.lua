@@ -87,3 +87,4 @@ function LifecycleHooks:_getHooksOfType(nodes, key)
 end
 
 return LifecycleHooks
+

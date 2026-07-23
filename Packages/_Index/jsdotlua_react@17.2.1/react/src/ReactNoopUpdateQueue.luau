@@ -101,3 +101,4 @@ local ReactNoopUpdateQueue = {
 }
 
 return ReactNoopUpdateQueue
+

@@ -35,3 +35,4 @@ function WeakMap:has(key): boolean
 end
 
 return WeakMap :: WeakMap<any, any> & WeakMap_Statics
+

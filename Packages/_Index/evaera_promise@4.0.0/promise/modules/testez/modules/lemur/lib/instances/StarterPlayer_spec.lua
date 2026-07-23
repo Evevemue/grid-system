@@ -14,3 +14,4 @@ describe("instances.StarterPlayer", function()
 		assert.not_nil(instance:FindFirstChild("StarterCharacterScripts"))
 	end)
 end)
+

@@ -7,3 +7,4 @@ return function()
 	describe("test2", function()
 	end)
 end
+

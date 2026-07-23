@@ -7,3 +7,4 @@ describe("instances.ServerScriptService", function()
 		assert.not_nil(instance)
 	end)
 end)
+

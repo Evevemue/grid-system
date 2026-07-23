@@ -6,3 +6,4 @@ export type Promise = REQUIRED_MODULE.Promise
 export type TypedPromise<T...> = REQUIRED_MODULE.TypedPromise<T...>
 export type PromiseStatic = REQUIRED_MODULE.PromiseStatic 
 return REQUIRED_MODULE
+

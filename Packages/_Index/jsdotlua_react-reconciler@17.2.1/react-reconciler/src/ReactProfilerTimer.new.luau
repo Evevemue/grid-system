@@ -175,3 +175,4 @@ return {
 	stopProfilerTimerIfRunningAndRecordDelta = stopProfilerTimerIfRunningAndRecordDelta,
 	transferActualDuration = transferActualDuration,
 }
+

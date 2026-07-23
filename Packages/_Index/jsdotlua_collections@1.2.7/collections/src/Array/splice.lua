@@ -45,3 +45,4 @@ return function<T>(array: Array<T>, start: number, deleteCount: number?, ...: T)
 		return deletedItems
 	end
 end
+

@@ -25,3 +25,4 @@ describe("instances.TextButton", function()
 		assert.equal(instance.TextYAlignment.EnumType, TextYAlignment)
 	end)
 end)
+

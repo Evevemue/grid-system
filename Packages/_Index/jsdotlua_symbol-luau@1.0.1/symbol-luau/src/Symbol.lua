@@ -27,3 +27,4 @@ return {
 		return (self :: any) :: Symbol
 	end,
 }
+

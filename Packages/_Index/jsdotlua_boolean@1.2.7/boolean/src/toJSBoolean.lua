@@ -4,3 +4,4 @@ local Number = require(script.Parent.Parent:WaitForChild('number'))
 return function(val: any): boolean
 	return not not val and val ~= 0 and val ~= "" and not Number.isNaN(val)
 end
+

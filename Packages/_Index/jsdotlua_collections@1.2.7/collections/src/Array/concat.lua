@@ -50,3 +50,4 @@ local function concat<T, S>(source: Array<T> | T, ...: Array<S> | S): Array<T> &
 end
 
 return concat
+

@@ -45,3 +45,4 @@ return function(delayImpl)
 		clearTimeout = clearTimeout,
 	}
 end
+

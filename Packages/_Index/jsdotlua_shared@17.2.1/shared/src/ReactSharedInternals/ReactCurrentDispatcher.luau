@@ -100,3 +100,4 @@ local ReactCurrentDispatcher: { current: nil | Dispatcher } = {
 }
 
 return ReactCurrentDispatcher
+

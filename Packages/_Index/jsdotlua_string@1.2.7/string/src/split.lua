@@ -63,3 +63,4 @@ local function split(str: string, _pattern: Pattern?, _limit: number?): Array<st
 end
 
 return split
+

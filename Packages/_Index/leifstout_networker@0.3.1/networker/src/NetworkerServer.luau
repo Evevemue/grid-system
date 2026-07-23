@@ -303,3 +303,4 @@ function NetworkerServer.destroy(self: NetworkerServer): ()
 end
 
 return NetworkerServer
+

@@ -81,3 +81,4 @@ return setmetatable(Error, {
 		return tostring(DEFAULT_NAME)
 	end,
 })
+

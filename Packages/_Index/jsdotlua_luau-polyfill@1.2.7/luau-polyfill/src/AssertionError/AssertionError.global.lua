@@ -577,3 +577,4 @@ end
 AssertionError.name = "AssertionError"
 
 return { AssertionError = AssertionError }
+

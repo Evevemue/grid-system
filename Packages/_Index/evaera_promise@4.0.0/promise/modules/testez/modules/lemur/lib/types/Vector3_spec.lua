@@ -142,3 +142,4 @@ describe("types.Vector3", function()
 		assert.equal(tostring(Vector3), "Vector3")
 	end)
 end)
+

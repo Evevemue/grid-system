@@ -11,3 +11,4 @@ describe("instances.StarterCharacterScripts", function()
 		assert.True(StarterCharacterScripts:new():IsA("StarterPlayerScripts"))
 	end)
 end)
+

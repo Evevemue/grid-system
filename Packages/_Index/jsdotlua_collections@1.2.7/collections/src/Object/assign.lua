@@ -57,3 +57,4 @@ return function<T, U, V, W>(target: T, source0: U?, source1: V?, source2: W?, ..
 	-- TODO? we can add & Object to this, if needed by real-world code, once CLI-49825 is fixed
 	return (target :: any) :: T & U & V & W
 end
+

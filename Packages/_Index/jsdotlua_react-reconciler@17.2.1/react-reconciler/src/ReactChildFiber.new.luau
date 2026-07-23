@@ -1660,3 +1660,4 @@ exports.resetChildFibers = function(workInProgress: Fiber, lanes: Lanes): ()
 end
 
 return exports
+

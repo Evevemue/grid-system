@@ -16,3 +16,4 @@ local function endsWith(value: string, substring: string, optionalLength: number
 end
 
 return endsWith
+

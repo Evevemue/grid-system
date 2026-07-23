@@ -45,3 +45,4 @@ return function<T, U>(t: Array<T>, callback: callbackFn<T> | callbackFnWithThisA
 
 	return res
 end
+

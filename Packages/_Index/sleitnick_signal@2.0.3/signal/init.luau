@@ -430,3 +430,4 @@ return table.freeze({
 	Wrap = Signal.Wrap,
 	Is = Signal.Is,
 })
+

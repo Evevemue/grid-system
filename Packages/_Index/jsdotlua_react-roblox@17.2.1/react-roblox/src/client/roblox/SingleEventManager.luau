@@ -171,3 +171,4 @@ function SingleEventManager:resume()
 end
 
 return SingleEventManager
+

@@ -47,3 +47,4 @@ return function(parent, childName, constructor)
 
 	return Child
 end
+

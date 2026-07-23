@@ -23,6 +23,33 @@ function GridUtils.getOccupiedCells(gridPos: Grid2, size: Grid2): { Grid2 }
 	return cells
 end
 
+function GridUtils.getCellsAround(gridPos: Grid2, size: Grid2): { Grid2 }
+	local cells = {}
+	local seen = {}
+
+	for x = gridPos.X, gridPos.X + size.X - 1 do
+		for _, z in ipairs({ gridPos.Z - 1, gridPos.Z + size.Z }) do
+			local key = x .. "," .. z
+			if not seen[key] then
+				seen[key] = true
+				table.insert(cells, { X = x, Z = z })
+			end
+		end
+	end
+
+	for z = gridPos.Z, gridPos.Z + size.Z - 1 do
+		for _, x in ipairs({ gridPos.X - 1, gridPos.X + size.X }) do
+			local key = x .. "," .. z
+			if not seen[key] then
+				seen[key] = true
+				table.insert(cells, { X = x, Z = z })
+			end
+		end
+	end
+
+	return cells
+end
+
 function GridUtils.getBuildingOrigin(worldPos: Vector3, size: Grid2): Grid2
 	local originX = math.round(worldPos.X / CELL_SIZE - size.X / 2)
 	local originZ = math.round(worldPos.Z / CELL_SIZE - size.Z / 2)
@@ -40,3 +67,4 @@ function GridUtils.originToCenterWorld(originGridPos: Grid2, size: Grid2): Vecto
 end
 
 return table.freeze(GridUtils)
+

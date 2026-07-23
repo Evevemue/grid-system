@@ -30,3 +30,4 @@ local function flat<T>(array: Array<T>, depth_: number?): Array<T>
 end
 
 return flat
+
