@@ -8,16 +8,12 @@ local BuildServiceUtils = {}
 local activeTweens = {}
 
 local TWEEN_DURATION = 0.18
-local OUTLINE_THICKNESS = 0.12
 
-function BuildServiceUtils.addOutline(model: Model): SelectionBox
-	local box = Instance.new("SelectionBox")
-	box.Adornee = model
-	box.Color3 = Color3.fromRGB(0, 255, 0)
-	box.LineThickness = OUTLINE_THICKNESS
-	box.Transparency = 0.3
-	box.Parent = model
-	return box
+function BuildServiceUtils.createHighlight(): Highlight
+	local highlight = Instance.new("Highlight")
+	highlight.OutlineColor = Color3.fromRGB(255, 0, 0)
+
+	return highlight
 end
 
 function BuildServiceUtils.createGhostModel(buildingType: string): Model
@@ -35,8 +31,6 @@ function BuildServiceUtils.createGhostModel(buildingType: string): Model
 		part.CanQuery = false
 		part.CanTouch = false
 	end
-
-	BuildServiceUtils.addOutline(ghostModel)
 
 	ghostModel.Parent = workspace
 	return ghostModel

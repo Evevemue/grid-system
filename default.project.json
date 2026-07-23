@@ -13,16 +13,22 @@
     },
 
     "ServerScriptService": {
+      "Services": {
+        "$path": "src/server/Services"
+      },
       "Server": {
-        "$path": "src/server"
+        "$path": "src/startup/Server.server.luau"
       }
     },
 
     "StarterPlayer": {
       "StarterPlayerScripts": {
         "Client": {
-          "$path": "src/client"
-        }
+          "$path": "src/startup/Client.client.luau"
+        },
+        "MountUI": {
+          "$path": "src/startup/MountUI.luau"
+        }       
       }
     }
   }

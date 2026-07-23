@@ -28,6 +28,12 @@ local function spawnBuildingModel(buildingType: string, gridPos: Grid2, rotation
 	local buildingModel = buildings:FindFirstChild(buildingType):Clone()
 	local worldPos = GridUtils.originToCenterWorld(gridPos, BuildingDefinitions.Definitions[buildingType].Size)
 	local rotationRad = math.rad(rotation)
+
+	buildingModel:SetAttribute("GridX", gridPos.X)
+	buildingModel:SetAttribute("GridZ", gridPos.Z)
+	buildingModel:SetAttribute("BuildingType", buildingType)
+	buildingModel:SetAttribute("Rotation", rotation)
+
 	if animate then
 		buildingModel:PivotTo(CFrame.new(worldPos.X, worldPos.Y - 2, worldPos.Z) * CFrame.Angles(0, rotationRad, 0))
 		BuildServiceUtils.tweenModel(buildingModel, CFrame.new(worldPos) * CFrame.Angles(0, rotationRad, 0))
@@ -67,7 +73,13 @@ local function loadPlayerBuildings(plr: Player, networker): ()
 	end
 end
 
-function BuildServiceServer:placeBuilding(plr: Player, buildingType: string, gridPos: Grid2, rotation: number): ()
+function BuildServiceServer.placeBuilding(
+	self: BuildServiceServer,
+	plr: Player,
+	buildingType: string,
+	gridPos: Grid2,
+	rotation: number
+): ()
 	if not buildingType or not gridPos or not BuildingDefinitions.Definitions[buildingType] then
 		warn("Invalid building type or grid position")
 		return
@@ -113,7 +125,7 @@ function BuildServiceServer:placeBuilding(plr: Player, buildingType: string, gri
 	})
 end
 
-function BuildServiceServer:removeBuilding(plr: Player, gridPos: Grid2): boolean
+function BuildServiceServer.removeBuilding(self: BuildServiceServer, plr: Player, gridPos: Grid2): boolean
 	local key = gridKey(gridPos)
 	local building = placedBuildings[key]
 	if not building then
@@ -138,16 +150,22 @@ function BuildServiceServer:removeBuilding(plr: Player, gridPos: Grid2): boolean
 		DataService:arrayRemove(plr, "buildings", indexToRemove)
 	end
 
+	local def = BuildingDefinitions.Definitions[building.buildingType]
+
 	building:remove()
+	DataService:update(plr, "cash", function(c)
+		return c + def.Cost
+	end)
 
 	self.networker:fireAll("cellsFreed", cells)
 
 	return true
 end
 
-function BuildServiceServer:init(): ()
+function BuildServiceServer.init(self: BuildServiceServer): ()
 	self.networker = Networker.server.new("buildService", self, {
 		self.placeBuilding,
+		self.removeBuilding,
 	})
 
 	Players.PlayerAdded:Connect(function(plr: Player)
@@ -155,4 +173,8 @@ function BuildServiceServer:init(): ()
 	end)
 end
 
-return BuildServiceServer
+type BuildServiceServer = typeof(BuildServiceServer) & {
+	networker: Networker.Server,
+}
+
+return BuildServiceServer :: BuildServiceServer
