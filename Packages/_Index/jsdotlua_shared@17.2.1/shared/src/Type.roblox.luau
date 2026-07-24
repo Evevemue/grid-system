@@ -51,4 +51,3 @@ getmetatable(Type).__tostring = function()
 end
 
 return Type
-

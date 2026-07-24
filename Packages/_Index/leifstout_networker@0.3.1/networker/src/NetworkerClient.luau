@@ -136,4 +136,3 @@ function NetworkerClient.destroy(self: NetworkerClient): ()
 end
 
 return NetworkerClient
-

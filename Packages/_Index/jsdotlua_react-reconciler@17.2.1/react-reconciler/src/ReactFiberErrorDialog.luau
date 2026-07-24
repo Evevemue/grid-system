@@ -20,4 +20,3 @@ exports.showErrorDialog = function(boundary, errorInfo): boolean
 end
 
 return exports
-

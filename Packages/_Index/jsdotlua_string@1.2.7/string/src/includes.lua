@@ -31,4 +31,3 @@ local function includes(str: string, substring: string, position: (string | numb
 end
 
 return includes
-

@@ -274,4 +274,3 @@ function Data.destroy<T>(self: Data<T>): ()
 end
 
 return Data
-

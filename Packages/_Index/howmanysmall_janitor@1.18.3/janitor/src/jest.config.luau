@@ -49,4 +49,3 @@ local JestConfiguration: JestConfiguration = {
 	testMatch = {"**/*.test"};
 }
 return JestConfiguration
-

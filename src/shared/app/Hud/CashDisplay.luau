@@ -1,5 +1,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DataService = require(ReplicatedStorage.Packages.DataService).client
+local FormatNumber = require(ReplicatedStorage.Packages.FormatNumber).Simple
 local React = require(ReplicatedStorage.Packages.React)
 local useState, useEffect = React.useState, React.useEffect
 
@@ -9,10 +10,11 @@ local function CashDisplay()
 	local cash, setCash = useState(0)
 
 	useEffect(function()
-		setCash(DataService:get("cash"))
+		local initialCash = DataService:get("cash")
+		setCash(tonumber(initialCash) or 0)
 
 		local con = DataService:getChangedSignal("cash"):Connect(function(newCash)
-			setCash(newCash)
+			setCash(tonumber(newCash) or 0)
 		end)
 
 		return function()
@@ -53,7 +55,7 @@ local function CashDisplay()
 			BackgroundTransparency = 1,
 			TextStrokeTransparency = 1,
 			FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold),
-			Text = "$" .. cash,
+			Text = "$" .. FormatNumber.FormatCompact(cash, ".##"),
 		}, {
 			Gradient = createElement("UIGradient", {
 				Color = ColorSequence.new({
@@ -72,4 +74,3 @@ local function CashDisplay()
 end
 
 return CashDisplay
-

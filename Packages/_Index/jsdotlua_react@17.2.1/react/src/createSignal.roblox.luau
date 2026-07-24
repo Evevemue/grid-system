@@ -89,4 +89,3 @@ local function createSignal(): ((Function) -> (() -> ()), (...any) -> ())
 end
 
 return createSignal
-

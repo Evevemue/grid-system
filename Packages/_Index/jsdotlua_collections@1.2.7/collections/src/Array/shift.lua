@@ -16,4 +16,3 @@ return function<T>(value: Array<T>): T?
 		return nil
 	end
 end
-

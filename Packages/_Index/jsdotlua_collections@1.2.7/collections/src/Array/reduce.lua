@@ -37,4 +37,3 @@ return function<T, U>(array: Array<T>, callback: reduceFn<T, U>, initialValue: U
 
 	return value :: U
 end
-

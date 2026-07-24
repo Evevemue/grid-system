@@ -92,4 +92,3 @@ exports.getIsRendering = function(): boolean
 end
 
 return exports
-

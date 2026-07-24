@@ -17,4 +17,3 @@ describe("instances.GuiButton", function()
 		assert.equal(typeof(instance.MouseButton1Click), "RBXScriptSignal")
 	end)
 end)
-

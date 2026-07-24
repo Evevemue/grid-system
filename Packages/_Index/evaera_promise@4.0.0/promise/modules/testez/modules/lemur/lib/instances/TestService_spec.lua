@@ -25,4 +25,3 @@ describe("instances.TestService", function()
 		io.stderr = oldErr -- luacheck: ignore
 	end)
 end)
-

@@ -583,4 +583,3 @@ local currentPriorityLevel = NormalPriority
 		end)(),
 	}
 end
-

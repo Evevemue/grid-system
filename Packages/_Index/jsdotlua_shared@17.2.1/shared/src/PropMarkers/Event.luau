@@ -53,4 +53,3 @@ setmetatable(Event, {
 })
 
 return Event
-

@@ -22,4 +22,3 @@ return function<T>(value: string | { [string]: T } | Array<T> | Map<any, T>): Ar
 
 	return entries
 end
-

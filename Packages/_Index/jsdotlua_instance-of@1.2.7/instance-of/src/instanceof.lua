@@ -43,4 +43,3 @@ local function instanceof(tbl: any, class: any): boolean
 end
 
 return instanceof
-

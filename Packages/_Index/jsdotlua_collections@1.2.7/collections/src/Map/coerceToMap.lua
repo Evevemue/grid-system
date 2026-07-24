@@ -12,4 +12,3 @@ local function coerceToMap(mapLike: Map<any, any> | Table<any, any>): Map<any, a
 end
 
 return coerceToMap
-

@@ -29,4 +29,3 @@ return function<T, U>(t: Array<T>, callback: callbackFn<T> | callbackFnWithThisA
 	end
 	return false
 end
-

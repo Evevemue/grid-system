@@ -355,4 +355,3 @@ return {
 	requestPaint = requestPaint,
 	shouldYield = shouldYield,
 }
-

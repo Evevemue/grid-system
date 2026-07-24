@@ -23,4 +23,3 @@ return {
 	WeakMap = WeakMap,
 	inspect = inspect,
 }
-

@@ -21,11 +21,22 @@ local BuildServiceServer = {}
 local placedBuildings: { [string]: Building } = {}
 local buildings: { [Building]: boolean } = {}
 
-local function gridKey(gridPos: Grid2): string
-	return gridPos.X .. "," .. gridPos.Z
+local function registerBuildingCells(building: Building): ()
+	for _, cell in building:getOccupiedCells() do
+		local key = GridUtils.gridKey(cell)
+		local existingBuilding = placedBuildings[key]
+
+		if existingBuilding and existingBuilding ~= building then
+			warn(`BUILDING OVERLAP AT {key}: ` .. `{existingBuilding.buildingId} overlaps {building.buildingId}`)
+		end
+
+		placedBuildings[key] = building
+	end
 end
 
 local function spawnBuildingModel(buildingId: string, gridPos: Grid2, rotation: number, animate: boolean): Building
+	gridPos = GridUtils.normalizeGridPos(gridPos)
+
 	local buildingModel = buildingsAssets:FindFirstChild(buildingId):Clone()
 	local worldPos = GridUtils.originToCenterWorld(gridPos, BuildingDefinitions.Definitions[buildingId].Size)
 	local rotationRad = math.rad(rotation)
@@ -70,9 +81,8 @@ local function loadPlayerBuildings(plr: Player, networker): ()
 		local newBuilding = spawnBuildingModel(saved.buildingId, gridPos, saved.rotation, false)
 
 		local cells = newBuilding:getOccupiedCells()
-		for _, cell in cells do
-			placedBuildings[gridKey(cell)] = newBuilding
-		end
+
+		registerBuildingCells(newBuilding)
 
 		networker:fireAll("cellsOccupied", cells)
 	end
@@ -90,6 +100,8 @@ function BuildServiceServer.placeBuilding(
 		return
 	end
 
+	gridPos = GridUtils.normalizeGridPos(gridPos)
+
 	-- check if enough money
 	local plrCash = DataService:get(plr, "cash")
 	local cost = BuildingDefinitions.Definitions[buildingId].Cost
@@ -102,24 +114,24 @@ function BuildServiceServer.placeBuilding(
 	local cellsNeeded = GridUtils.getOccupiedCells(gridPos, BuildingDefinitions.Definitions[buildingId].Size)
 
 	for _, cell in cellsNeeded do
-		if placedBuildings[gridKey(cell)] ~= nil then
+		if placedBuildings[GridUtils.gridKey(cell)] ~= nil then
 			return
 		end
 	end
 
-	self.networker:fireAll("cellsOccupied", cellsNeeded)
+	--spawn
+	local newBuilding = spawnBuildingModel(buildingId, gridPos, rotation, true)
+
+	local occupiedCells = newBuilding:getOccupiedCells()
+
+	registerBuildingCells(newBuilding)
+
+	self.networker:fireAll("cellsOccupied", occupiedCells)
 
 	-- take away money
 	DataService:update(plr, "cash", function(c)
 		return c - cost
 	end)
-
-	--spawn
-	local newBuilding = spawnBuildingModel(buildingId, gridPos, rotation, true)
-
-	for _, cell in newBuilding:getOccupiedCells() do
-		placedBuildings[gridKey(cell)] = newBuilding
-	end
 
 	--save to datastores
 	DataService:arrayInsert(plr, "buildings", {
@@ -131,7 +143,8 @@ function BuildServiceServer.placeBuilding(
 end
 
 function BuildServiceServer.removeBuilding(self: BuildServiceServer, plr: Player, gridPos: Grid2): boolean
-	local key = gridKey(gridPos)
+	gridPos = GridUtils.normalizeGridPos(gridPos)
+	local key = GridUtils.gridKey(gridPos)
 	local building = placedBuildings[key]
 	if not building then
 		return false
@@ -139,7 +152,7 @@ function BuildServiceServer.removeBuilding(self: BuildServiceServer, plr: Player
 
 	local cells = building:getOccupiedCells()
 	for _, cell in cells do
-		placedBuildings[gridKey(cell)] = nil
+		placedBuildings[GridUtils.gridKey(cell)] = nil
 	end
 
 	local savedBuildings = DataService:get(plr, "buildings")
@@ -174,7 +187,7 @@ function BuildServiceServer.getBuildings(): { [Building]: boolean }
 end
 
 function BuildServiceServer.getBuildingAt(gridPos: Grid2): Building?
-	return placedBuildings[gridKey(gridPos)]
+	return placedBuildings[GridUtils.gridKey(gridPos)]
 end
 
 function BuildServiceServer.init(self: BuildServiceServer): ()
@@ -193,4 +206,3 @@ type BuildServiceServer = typeof(BuildServiceServer) & {
 }
 
 return BuildServiceServer :: BuildServiceServer
-

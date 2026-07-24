@@ -56,4 +56,3 @@ ScreenGui.properties.OnTopOfCoreBlur = InstanceProperty.typed("boolean", {
 })
 
 return ScreenGui
-

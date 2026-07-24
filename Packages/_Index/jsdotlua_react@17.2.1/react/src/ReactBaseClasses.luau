@@ -434,4 +434,3 @@ return {
 	Component = Component,
 	PureComponent = PureComponent :: typeof(Component),
 }
-

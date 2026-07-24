@@ -82,4 +82,3 @@ describe("types.Rect", function()
 		assert.not_equals(rectA, rectB4)
 	end)
 end)
-

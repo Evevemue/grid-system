@@ -43,4 +43,3 @@ setmetatable(UninitializedState, {
 })
 
 return UninitializedState
-

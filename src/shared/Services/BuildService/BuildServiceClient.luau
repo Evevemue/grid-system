@@ -58,7 +58,7 @@ function BuildServiceClient.init(self: BuildServiceClient): ()
 
 	self.janitor:Add(destroyHighlight)
 
-	self:startDestroying()
+	self:toggleDestroying()
 
 	CAS:BindAction(
 		"RotateBuilding",
@@ -118,12 +118,19 @@ local function setMode(newMode: BuildMode)
 end
 
 function BuildServiceClient:stopBuilding(...)
+	isDestroying = false
+	selectedbuildingId = nil
+	highlightedBuilding = nil
+
 	if ghost then
 		ghost:Destroy()
 		ghost = nil
 	end
 
-	selectedbuildingId = nil
+	if destroyHighlight then
+		destroyHighlight.Adornee = nil
+		destroyHighlight.Enabled = false
+	end
 
 	setMode("None")
 end
@@ -142,8 +149,14 @@ local function getTargetBuilding(): Model?
 	return nil
 end
 
-function BuildServiceClient.startDestroying(self: BuildServiceClient): ()
+function BuildServiceClient.toggleDestroying(self: BuildServiceClient): ()
 	if isDestroying then
+		isDestroying = false
+		if destroyHighlight then
+			destroyHighlight.Adornee = nil
+			destroyHighlight.Enabled = false
+		end
+		setMode("None")
 		return
 	end
 
@@ -176,10 +189,6 @@ function BuildServiceClient.updateDestroyHighlight(_self: BuildServiceClient): (
 	destroyHighlight.Enabled = building ~= nil
 end
 
-local function gridKey(gridPos: Grid2): string
-	return gridPos.X .. "," .. gridPos.Z
-end
-
 local function setGhostColor(ghostModel: Model, blocked: boolean): ()
 	local color = if blocked then Color3.fromRGB(255, 0, 0) else Color3.fromRGB(0, 255, 0)
 
@@ -209,7 +218,7 @@ function BuildServiceClient.updateGhostPosition(ghostModel: Model): ()
 		return
 	end
 
-	local newGhostPos = gridKey(currentGridPos)
+	local newGhostPos = GridUtils.gridKey(currentGridPos)
 	if oldGhostPos == newGhostPos and oldRotation == currentRotation then
 		return
 	end
@@ -226,7 +235,7 @@ function BuildServiceClient.updateGhostPosition(ghostModel: Model): ()
 
 	local blocked = false
 	for _, cell in cellsNeeded do
-		if localOccupiedCells[gridKey(cell)] == true then
+		if localOccupiedCells[GridUtils.gridKey(cell)] == true then
 			blocked = true
 			break
 		end
@@ -257,13 +266,13 @@ end
 
 function BuildServiceClient.cellsOccupied(_self, cells: { Grid2 }): ()
 	for _, cell in cells do
-		localOccupiedCells[gridKey(cell)] = true
+		localOccupiedCells[GridUtils.gridKey(cell)] = true
 	end
 end
 
 function BuildServiceClient.cellsFreed(_self, cells: { Grid2 }): ()
 	for _, cell in cells do
-		localOccupiedCells[gridKey(cell)] = false
+		localOccupiedCells[GridUtils.gridKey(cell)] = false
 	end
 end
 

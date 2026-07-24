@@ -116,4 +116,3 @@ exports.set = function(key, value)
 end
 
 return exports
-

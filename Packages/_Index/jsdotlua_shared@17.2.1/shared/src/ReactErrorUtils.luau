@@ -109,4 +109,3 @@ end
 exports.clearCaughtError = clearCaughtError
 
 return exports
-

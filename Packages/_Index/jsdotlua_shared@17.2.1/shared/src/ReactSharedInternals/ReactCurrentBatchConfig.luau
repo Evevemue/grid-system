@@ -18,4 +18,3 @@ local ReactCurrentBatchConfig = {
 }
 
 return ReactCurrentBatchConfig
-

@@ -89,4 +89,3 @@ function Vector2.new(...)
 end
 
 return Vector2
-

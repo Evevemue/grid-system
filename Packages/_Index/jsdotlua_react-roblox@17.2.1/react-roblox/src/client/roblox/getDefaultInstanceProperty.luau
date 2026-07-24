@@ -70,4 +70,3 @@ local function getDefaultInstanceProperty(className, propertyName)
 end
 
 return getDefaultInstanceProperty
-

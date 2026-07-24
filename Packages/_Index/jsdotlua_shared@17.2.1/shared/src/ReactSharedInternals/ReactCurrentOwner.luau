@@ -26,4 +26,3 @@ local ReactCurrentOwner = {
 }
 
 return ReactCurrentOwner
-

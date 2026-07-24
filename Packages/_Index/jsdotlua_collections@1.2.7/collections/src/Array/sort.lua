@@ -28,4 +28,3 @@ return function<T>(array: Array<T>, compare: Comparable?): Array<T>
 	table.sort(array, wrappedCompare)
 	return array
 end
-

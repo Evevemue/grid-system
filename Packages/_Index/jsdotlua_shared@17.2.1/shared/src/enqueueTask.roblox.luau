@@ -14,4 +14,3 @@ return function(task)
 	-- deviation: Replace with setImmediate once we create an equivalent polyfill
 	return setTimeout(task, 0)
 end
-

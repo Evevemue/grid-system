@@ -66,4 +66,3 @@ exports.createRef = function(): RefObject
 end
 
 return exports
-

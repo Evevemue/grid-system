@@ -50,4 +50,3 @@ describe("instances.Humanoid", function()
 		assert.spy(spy).was_called(1)
 	end)
 end)
-

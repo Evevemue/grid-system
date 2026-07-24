@@ -11,4 +11,3 @@ return function<T>(array: Array<T>, predicate: PredicateFunction<T>): number
 	end
 	return -1
 end
-

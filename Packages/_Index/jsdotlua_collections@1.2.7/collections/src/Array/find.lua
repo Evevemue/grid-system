@@ -11,4 +11,3 @@ return function<T>(array: Array<T>, predicate: PredicateFunction<T>): T | nil
 	end
 	return nil
 end
-

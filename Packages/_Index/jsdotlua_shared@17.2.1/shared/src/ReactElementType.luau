@@ -46,4 +46,3 @@ export type ReactElement<P = Object, T = any> = {
 
 -- deviation: Return something so that the module system is happy
 return {}
-

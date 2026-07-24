@@ -243,4 +243,3 @@ exports.updateProperties = RobloxComponentProps.updateProperties
 exports.cleanupHostComponent = RobloxComponentProps.cleanupHostComponent
 
 return exports
-

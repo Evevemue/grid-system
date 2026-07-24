@@ -586,4 +586,3 @@ describe("Janitor.LinkToInstance", function()
 end)
 
 return false
-

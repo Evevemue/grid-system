@@ -47,4 +47,3 @@ local function shallowEqual(objA, objB)
 end
 
 return shallowEqual
-

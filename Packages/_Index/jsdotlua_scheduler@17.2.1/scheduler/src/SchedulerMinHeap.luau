@@ -104,4 +104,3 @@ compare = function(a: Node, b: Node): number
 end
 
 return exports
-

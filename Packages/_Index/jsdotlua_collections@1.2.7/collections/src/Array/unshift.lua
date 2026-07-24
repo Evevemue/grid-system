@@ -20,4 +20,3 @@ return function<T>(array: Array<T>, ...: T): number
 
 	return #array
 end
-

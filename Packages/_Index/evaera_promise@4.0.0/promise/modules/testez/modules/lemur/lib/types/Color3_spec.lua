@@ -80,4 +80,3 @@ describe("types.Color3", function()
 		assert.are.equal("Color3", type)
 	end)
 end)
-

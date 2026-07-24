@@ -27,6 +27,7 @@ function CitySimulationServiceServer.tick(_self: CitySimulationServiceServer)
 
 	local totalIncome = 0
 
+	local tempCitizens = 0
 	for building in buildings do
 		local def = BuildingDefinitions.Definitions[building.buildingId]
 		if not def then
@@ -47,15 +48,24 @@ function CitySimulationServiceServer.tick(_self: CitySimulationServiceServer)
 		if operational and def.IncomePerSecond then
 			totalIncome += def.IncomePerSecond
 		end
+
+		if def.ResidentsAmount then
+			tempCitizens += def.ResidentsAmount
+		end
+	end
+
+	if plr:GetAttribute("Citizens") ~= tempCitizens then
+		plr:SetAttribute("Citizens", tempCitizens)
 	end
 
 	if totalIncome > 0 then
-		DataService:update(plr, "cash", function(c)
-			return c + totalIncome
-		end)
+		if plr then
+			DataService:update(plr, "cash", function(c)
+				return c + totalIncome
+			end)
+		end
 	end
 end
 
 type CitySimulationServiceServer = typeof(CitySimulationServiceServer)
 return CitySimulationServiceServer :: CitySimulationServiceServer
-

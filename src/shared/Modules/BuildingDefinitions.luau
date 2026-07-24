@@ -12,6 +12,7 @@ export type BuildingDefinition = {
 	Size: Grid2,
 	Category: BuildingCategory,
 	IncomePerSecond: number,
+	ResidentsAmount: number?,
 }
 
 local Definitions: { [string]: BuildingDefinition } = {
@@ -22,6 +23,7 @@ local Definitions: { [string]: BuildingDefinition } = {
 		Size = { X = 1, Z = 1 },
 		Category = "Residential",
 		IncomePerSecond = 1,
+		ResidentsAmount = 2,
 	},
 	MediumHouse = {
 		Id = "MediumHouse",
@@ -30,6 +32,7 @@ local Definitions: { [string]: BuildingDefinition } = {
 		Size = { X = 2, Z = 2 },
 		Category = "Residential",
 		IncomePerSecond = 2,
+		ResidentsAmount = 4,
 	},
 	SmallShop = {
 		Id = "SmallShop",
@@ -38,11 +41,19 @@ local Definitions: { [string]: BuildingDefinition } = {
 		Size = { X = 1, Z = 1 },
 		Category = "Commercial",
 		IncomePerSecond = 2,
+		ResidentsAmount = nil,
 	},
-	Road = { Id = "Road", Name = "Road", Cost = 20, Size = { X = 2, Z = 2 }, Category = "Road", IncomePerSecond = nil },
+	Road = {
+		Id = "Road",
+		Name = "Road",
+		Cost = 20,
+		Size = { X = 2, Z = 2 },
+		Category = "Road",
+		IncomePerSecond = nil,
+		ResidentsAmount = nil,
+	},
 }
 
 BuildingDefinitions.Definitions = Definitions
 
 return table.freeze(BuildingDefinitions)
-

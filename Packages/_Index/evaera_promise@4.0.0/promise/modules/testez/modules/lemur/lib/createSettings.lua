@@ -66,4 +66,3 @@ return function(settings)
 		return instance
 	end
 end
-

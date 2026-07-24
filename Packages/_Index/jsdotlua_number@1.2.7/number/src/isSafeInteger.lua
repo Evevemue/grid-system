@@ -5,4 +5,3 @@ local MAX_SAFE_INTEGER = require(script.Parent:WaitForChild('MAX_SAFE_INTEGER'))
 return function(value)
 	return isInteger(value) and math.abs(value) <= MAX_SAFE_INTEGER
 end
-

@@ -8,4 +8,3 @@ return {
 	NaN = 0/0,
 	toExponential = require(script:WaitForChild('toExponential')),
 }
-

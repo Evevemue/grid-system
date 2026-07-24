@@ -129,4 +129,3 @@ describe("types.Vector2", function()
 		assert.not_equals(vectorA, vectorB3)
 	end)
 end)
-

@@ -272,4 +272,3 @@ exports.requestPaint = function()
 end
 
 return exports
-

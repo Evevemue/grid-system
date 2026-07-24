@@ -79,4 +79,3 @@ export type React_Node = SharedModule.React_Node
 -- ROBLOX deviation END
 
 return React
-

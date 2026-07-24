@@ -133,4 +133,3 @@ describe("instances.GuiObject", function()
 		end)
 	end)
 end)
-

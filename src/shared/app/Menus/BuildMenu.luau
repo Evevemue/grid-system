@@ -81,7 +81,7 @@ return function()
 					ScaleType = Enum.ScaleType.Fit,
 				},
 				onActivated = function()
-					BuildServiceClient:startDestroying()
+					BuildServiceClient:toggleDestroying()
 				end,
 			}),
 		}),
@@ -99,4 +99,3 @@ return function()
 		}, scrollingChildren),
 	})
 end
-

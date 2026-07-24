@@ -37,4 +37,3 @@ GuiService.properties.BrowserWindowClosed = InstanceProperty.readOnly({
 })
 
 return GuiService
-

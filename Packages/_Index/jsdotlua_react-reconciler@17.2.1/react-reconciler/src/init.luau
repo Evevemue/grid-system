@@ -35,4 +35,3 @@ for name, implementation in config do
 end
 
 return initialize
-

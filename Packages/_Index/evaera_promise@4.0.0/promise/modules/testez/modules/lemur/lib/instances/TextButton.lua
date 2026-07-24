@@ -52,4 +52,3 @@ TextButton.properties.TextYAlignment = InstanceProperty.enum(TextYAlignment, {
 })
 
 return TextButton
-

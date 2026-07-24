@@ -7,4 +7,3 @@ local initializeReconciler = require(script.Parent.Parent:WaitForChild('react-re
 local ReactRobloxHostConfig = require(script.Parent:WaitForChild('client'):WaitForChild('ReactRobloxHostConfig'))
 
 return initializeReconciler(ReactRobloxHostConfig)
-

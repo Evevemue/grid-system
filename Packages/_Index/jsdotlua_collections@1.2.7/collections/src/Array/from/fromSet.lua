@@ -28,4 +28,3 @@ return function<T, U>(
 
 	return array
 end
-

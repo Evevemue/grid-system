@@ -182,4 +182,3 @@ function Map.__newindex(self: Map<any, any>, key, value)
 end
 
 return Map
-

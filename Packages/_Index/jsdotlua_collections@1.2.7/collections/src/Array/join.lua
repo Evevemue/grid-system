@@ -13,4 +13,3 @@ return function<T>(arr: Array<T>, separator: string?): string
 
 	return table.concat(stringifiedArray, separator or ",")
 end
-

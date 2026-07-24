@@ -50,4 +50,3 @@ setmetatable(Change, {
 })
 
 return Change
-

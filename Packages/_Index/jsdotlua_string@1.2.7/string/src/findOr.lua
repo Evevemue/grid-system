@@ -54,4 +54,3 @@ local function findOr(str: string, patternTable: { string }, initIndex: number?)
 end
 
 return findOr
-

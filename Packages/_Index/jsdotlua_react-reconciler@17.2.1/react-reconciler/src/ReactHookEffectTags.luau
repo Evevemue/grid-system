@@ -25,4 +25,3 @@ return {
 	--[[   ]]
 	Passive = 0b100,
 }
-

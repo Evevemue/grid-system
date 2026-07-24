@@ -5,4 +5,3 @@ export type VersionQuery<T> = REQUIRED_MODULE.VersionQuery<T>
 export type ProfileStore<T> = REQUIRED_MODULE.ProfileStore<T>
 export type ProfileStoreModule = REQUIRED_MODULE.ProfileStoreModule 
 return REQUIRED_MODULE
-

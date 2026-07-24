@@ -19,4 +19,3 @@ return {
 		return ReactCurrentBatchConfig.transition
 	end,
 }
-

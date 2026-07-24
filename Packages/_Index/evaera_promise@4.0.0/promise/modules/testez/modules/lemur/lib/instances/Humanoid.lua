@@ -53,4 +53,3 @@ Humanoid.properties.MaxHealth = InstanceProperty.normal({
 })
 
 return Humanoid
-

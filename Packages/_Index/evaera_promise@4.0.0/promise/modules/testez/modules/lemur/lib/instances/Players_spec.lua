@@ -22,4 +22,3 @@ describe("instances.Players", function()
 		assert.equal(instance:GetPlayerFromCharacter(Model:new()), nil)
 	end)
 end)
-

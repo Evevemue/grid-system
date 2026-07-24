@@ -92,4 +92,3 @@ export type RootOptions = {
 }
 
 return {}
-

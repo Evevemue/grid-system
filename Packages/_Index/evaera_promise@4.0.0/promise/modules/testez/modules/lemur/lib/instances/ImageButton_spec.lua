@@ -20,4 +20,3 @@ describe("instances.ImageButton", function()
 		assert.equals(typeof(instance.SliceCenter), "Rect")
 	end)
 end)
-

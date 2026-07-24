@@ -28,4 +28,3 @@ return function(value: any): boolean
 
 	return sum == (count * (count + 1) / 2)
 end
-

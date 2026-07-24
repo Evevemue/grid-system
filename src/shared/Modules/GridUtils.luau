@@ -8,6 +8,30 @@ export type Grid2 = {
 
 local GridUtils = {}
 
+local function normalizeCoordinate(value: number): number
+	value = math.round(value)
+
+	-- Zamienia również -0 na zwykłe 0.
+	if value == 0 then
+		return 0
+	end
+
+	return value
+end
+
+function GridUtils.normalizeGridPos(gridPos: Grid2): Grid2
+	return {
+		X = normalizeCoordinate(gridPos.X),
+		Z = normalizeCoordinate(gridPos.Z),
+	}
+end
+
+function GridUtils.gridKey(gridPos: Grid2): string
+	local normalized = GridUtils.normalizeGridPos(gridPos)
+
+	return `{normalized.X},{normalized.Z}`
+end
+
 function GridUtils.getOccupiedCells(gridPos: Grid2, size: Grid2): { Grid2 }
 	local cells = {}
 
@@ -51,9 +75,11 @@ function GridUtils.getCellsAround(gridPos: Grid2, size: Grid2): { Grid2 }
 end
 
 function GridUtils.getBuildingOrigin(worldPos: Vector3, size: Grid2): Grid2
-	local originX = math.round(worldPos.X / CELL_SIZE - size.X / 2)
-	local originZ = math.round(worldPos.Z / CELL_SIZE - size.Z / 2)
-	return { X = originX, Z = originZ }
+	return {
+		X = normalizeCoordinate(worldPos.X / CELL_SIZE - size.X / 2),
+
+		Z = normalizeCoordinate(worldPos.Z / CELL_SIZE - size.Z / 2),
+	}
 end
 
 function GridUtils.gridToWorldCorner(gridPos: Grid2): Vector3
@@ -67,4 +93,3 @@ function GridUtils.originToCenterWorld(originGridPos: Grid2, size: Grid2): Vecto
 end
 
 return table.freeze(GridUtils)
-

@@ -69,4 +69,3 @@ function Rect.new(...)
 end
 
 return Rect
-

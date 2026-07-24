@@ -31,4 +31,3 @@ export type Promise<T> = {
 }
 
 return {}
-

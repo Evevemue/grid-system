@@ -4,4 +4,3 @@ return function(s: string, startIndex: number, numberOfCharacters: number?): str
 	end
 	return string.sub(s, startIndex, numberOfCharacters and startIndex + numberOfCharacters - 1 or nil)
 end
-

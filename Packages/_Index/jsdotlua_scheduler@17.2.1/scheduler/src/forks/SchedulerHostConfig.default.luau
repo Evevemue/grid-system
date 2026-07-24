@@ -176,4 +176,3 @@ return {
 	getCurrentTime = getCurrentTime,
 	forceFrameRate = forceFrameRate,
 }
-

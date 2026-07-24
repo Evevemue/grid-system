@@ -7,4 +7,3 @@ describe("instances.ServerStorage", function()
 		assert.not_nil(instance)
 	end)
 end)
-

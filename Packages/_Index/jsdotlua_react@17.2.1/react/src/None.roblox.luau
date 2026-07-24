@@ -21,4 +21,3 @@ local LuauPolyfill = require(script.Parent.Parent:WaitForChild('luau-polyfill'))
 -- as React.None for easy use, and to mirror Roact.None in legacy Roact.
 
 return LuauPolyfill.Object.None
-

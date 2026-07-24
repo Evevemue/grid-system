@@ -7,4 +7,3 @@ return function(value1: any, value2: any): boolean
 		return value1 ~= value1 and value2 ~= value2
 	end
 end
-

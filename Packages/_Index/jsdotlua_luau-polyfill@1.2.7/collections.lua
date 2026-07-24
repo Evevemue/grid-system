@@ -5,4 +5,3 @@ export type Object = REQUIRED_MODULE.Object
 export type Set<T> = REQUIRED_MODULE.Set<T>
 export type WeakMap<T, V> = REQUIRED_MODULE.WeakMap<T, V>
 return REQUIRED_MODULE
-

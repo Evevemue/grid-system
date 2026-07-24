@@ -20,6 +20,8 @@ export type Building = typeof(setmetatable(
 		status: BuildingStatus,
 		statusLabel: TextLabel?,
 		incomeLabel: TextLabel?,
+		statusStroke: UIStroke,
+		incomeStroke: UIStroke,
 	},
 	Building
 ))
@@ -36,13 +38,17 @@ function Building.new(model: Model, buildingId: string, gridPos: Grid2, rotation
 
 	local statusLabel: TextLabel? = nil
 	local incomeLabel: TextLabel? = nil
+	local statusStroke
+	local incomeStroke
 
 	if statusInstance and statusInstance:IsA("TextLabel") then
 		statusLabel = statusInstance
+		statusStroke = statusInstance.UIStroke
 	end
 
 	if incomeInstance and incomeInstance:IsA("TextLabel") then
 		incomeLabel = incomeInstance
+		incomeStroke = incomeInstance.UIStroke
 	end
 
 	local self = setmetatable({
@@ -54,6 +60,8 @@ function Building.new(model: Model, buildingId: string, gridPos: Grid2, rotation
 		status = "Operational" :: BuildingStatus,
 		statusLabel = statusLabel,
 		incomeLabel = incomeLabel,
+		statusStroke = statusStroke,
+		incomeStroke = incomeStroke,
 	}, Building)
 
 	return self
@@ -85,8 +93,15 @@ function Building.setOperational(self: Building, operational: boolean, incomePer
 
 	if self.incomeLabel then
 		if operational then
+			self.incomeLabel.Visible = true
 			self.incomeLabel.Text = `+${incomePerSecond}/s`
-			self.incomeLabel.TextColor3 = Color3.fromRGB(90, 255, 90)
+			self.incomeLabel.TextColor3 = Color3.fromRGB(111, 230, 37)
+			self.incomeStroke.Color = Color3.fromRGB(29, 58, 9)
+		else
+			self.incomeLabel.Visible = true
+			self.incomeLabel.Text = `+$0/s`
+			self.incomeLabel.TextColor3 = Color3.fromRGB(255, 48, 48)
+			self.incomeStroke.Color = Color3.fromRGB(102, 13, 13)
 		end
 	end
 end
@@ -140,4 +155,3 @@ function Building.remove(self: Building): ()
 end
 
 return Building
-

@@ -17,4 +17,3 @@ exports.canUseDOM = function()
 end
 
 return exports
-

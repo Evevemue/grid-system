@@ -50,4 +50,3 @@ return function(delayImpl)
 		clearInterval = clearInterval,
 	}
 end
-

@@ -352,4 +352,3 @@ return {
 	_instanceToEventManager = instanceToEventManager,
 	_instanceToBindings = instanceToBindings,
 }
-

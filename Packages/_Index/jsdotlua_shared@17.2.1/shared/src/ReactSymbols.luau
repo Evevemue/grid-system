@@ -108,4 +108,3 @@ exports.getIteratorFn = function(maybeIterable): nil | (...any) -> Iterator<any>
 end
 
 return exports
-

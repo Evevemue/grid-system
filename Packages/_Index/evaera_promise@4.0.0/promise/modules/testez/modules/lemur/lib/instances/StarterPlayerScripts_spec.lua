@@ -7,4 +7,3 @@ describe("instances.StarterPlayerScripts", function()
 		assert.not_nil(instance)
 	end)
 end)
-

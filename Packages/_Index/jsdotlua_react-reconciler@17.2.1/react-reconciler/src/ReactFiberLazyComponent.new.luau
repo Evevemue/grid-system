@@ -31,4 +31,3 @@ end
 return {
 	resolveDefaultProps = resolveDefaultProps,
 }
-

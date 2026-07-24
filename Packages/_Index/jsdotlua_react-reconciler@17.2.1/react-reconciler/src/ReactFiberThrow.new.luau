@@ -485,4 +485,3 @@ return {
 	createRootErrorUpdate = createRootErrorUpdate,
 	createClassErrorUpdate = createClassErrorUpdate,
 }
-

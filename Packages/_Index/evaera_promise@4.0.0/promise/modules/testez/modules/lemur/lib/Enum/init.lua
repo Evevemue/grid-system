@@ -39,4 +39,3 @@ for _, name in ipairs(names) do
 end
 
 return createEnumGroup(enums)
-

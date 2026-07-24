@@ -10,4 +10,3 @@ DataServiceUtils.enums = {
 }
 
 return DataServiceUtils
-

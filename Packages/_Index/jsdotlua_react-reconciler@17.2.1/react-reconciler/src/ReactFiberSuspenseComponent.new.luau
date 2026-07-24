@@ -157,4 +157,3 @@ exports.findFirstSuspended = function(row: Fiber): Fiber?
 end
 
 return exports
-

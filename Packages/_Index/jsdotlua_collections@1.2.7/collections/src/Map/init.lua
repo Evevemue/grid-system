@@ -11,4 +11,3 @@ return {
 	coerceToMap = coerceToMap,
 	coerceToTable = coerceToTable,
 }
-

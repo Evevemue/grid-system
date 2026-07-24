@@ -40,4 +40,3 @@ return function<T, U, V>(t: Array<T>, callback: callbackFn<T, U> | callbackFnWit
 
 	return A
 end
-

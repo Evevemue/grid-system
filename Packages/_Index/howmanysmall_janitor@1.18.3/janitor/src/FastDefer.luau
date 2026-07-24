@@ -31,4 +31,3 @@ local function FastDefer<Arguments...>(callback: (Arguments...) -> (), ...: Argu
 end
 
 return FastDefer
-

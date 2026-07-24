@@ -1017,4 +1017,3 @@ return {
 	createFiberFromPortal = createFiberFromPortal,
 	assignFiberPropertiesInDEV = assignFiberPropertiesInDEV,
 }
-

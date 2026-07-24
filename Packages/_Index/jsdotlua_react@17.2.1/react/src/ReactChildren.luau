@@ -356,4 +356,3 @@ return {
 	only = onlyChild,
 	toArray = toArray,
 }
-

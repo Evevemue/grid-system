@@ -10,4 +10,3 @@ return function(t: Object | Array<any>): boolean
 	end
 	return table.isfrozen(t)
 end
-

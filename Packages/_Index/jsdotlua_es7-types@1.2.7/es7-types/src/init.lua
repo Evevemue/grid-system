@@ -65,4 +65,3 @@ export type Set<T> = typeof(setmetatable(
 }
 ))
 return {}
-

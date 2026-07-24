@@ -101,4 +101,3 @@ return {
 		return result :: string
 	end,
 }
-

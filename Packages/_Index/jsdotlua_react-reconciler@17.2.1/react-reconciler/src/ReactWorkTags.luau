@@ -38,4 +38,3 @@ return {
 	OffscreenComponent = 23,
 	LegacyHiddenComponent = 24,
 }
-

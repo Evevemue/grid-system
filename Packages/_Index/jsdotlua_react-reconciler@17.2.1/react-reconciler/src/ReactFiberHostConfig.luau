@@ -46,4 +46,3 @@ return exports
 -- -- deviation: FIXME (roblox): is there a way to configure luau to account for this module
 -- -- being shimmed?
 -- error('This module must be shimmed by a specific renderer.')
-

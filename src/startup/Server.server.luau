@@ -9,8 +9,7 @@ local CitySimulationServiceServer = require(services:WaitForChild("CitySimulatio
 
 DataService:init({
 	template = DataTemplate,
-	resetData = false,
+	resetData = true,
 })
 BuildServiceServer:init()
 CitySimulationServiceServer:init()
-

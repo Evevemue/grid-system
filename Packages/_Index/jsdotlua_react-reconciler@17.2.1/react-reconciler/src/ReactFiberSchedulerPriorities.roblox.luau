@@ -30,4 +30,3 @@ local exports: { [string]: ReactPriorityLevel } = {
 }
 
 return exports
-

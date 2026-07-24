@@ -186,4 +186,3 @@ local function checkPropTypes<P>(
 end
 
 return checkPropTypes
-

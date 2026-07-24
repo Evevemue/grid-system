@@ -33,4 +33,3 @@ return {
 	setFocusIfFocusable = shim,
 	setupIntersectionObserver = shim,
 }
-

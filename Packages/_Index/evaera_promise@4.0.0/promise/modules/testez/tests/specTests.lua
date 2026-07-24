@@ -27,4 +27,3 @@ for _, child in ipairs(failing:GetChildren()) do
 	end
 end
 return tests
-

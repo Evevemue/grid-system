@@ -6,4 +6,3 @@ return function(name, value, expectedTypeAsString)
 		error(string.format("%s must be type `%s`, got type `%s`", name, expectedTypeAsString, actualType), 3)
 	end
 end
-

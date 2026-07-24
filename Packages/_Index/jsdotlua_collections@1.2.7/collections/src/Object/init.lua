@@ -12,4 +12,3 @@ return {
 	-- from tables, since nil cannot be stored in a table
 	None = require(script:WaitForChild('None')),
 }
-
