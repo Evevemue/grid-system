@@ -2,16 +2,22 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local React = require(ReplicatedStorage.Packages.React)
 
 local CashDisplay = require(ReplicatedStorage.Shared.app.Hud.CashDisplay)
-local BuildMenu = require(ReplicatedStorage.Shared.app.Menus.BuildMenu)
 local BuildingInstructions = require(ReplicatedStorage.Shared.app.Hud.BuildingInstructions)
 local CitizensCounter = require(ReplicatedStorage.Shared.app.Hud.CitizensCounter)
+local LeftNavBar = require(ReplicatedStorage.Shared.app.Hud.LeftNavBar)
+local ToastContainer = require(ReplicatedStorage.Shared.app.Hud.ToastContainer)
+local PlotConfirmModal = require(ReplicatedStorage.Shared.app.Menus.PlotConfirmModal)
+
+local e = React.createElement
 
 local function RootUI()
 	return {
-		CashDisplay = React.createElement(CashDisplay),
-		BuildMenu = React.createElement(BuildMenu),
-		BuildingInstructions = React.createElement(BuildingInstructions),
-		CitizensCounter = React.createElement(CitizensCounter),
+		CashDisplay = e(CashDisplay),
+		BuildingInstructions = e(BuildingInstructions),
+		CitizensCounter = e(CitizensCounter),
+		ToastContainer = e(ToastContainer),
+		LeftNavBar = e(LeftNavBar),
+		PlotConfirmModal = e(PlotConfirmModal),
 	}
 end
 

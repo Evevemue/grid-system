@@ -3,6 +3,7 @@ local RS = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 
 local DataService = require(RS.Packages.DataService).server
+local PlotServiceServer = require(script.Parent.PlotServiceServer)
 local Networker = require(RS.Packages.Networker)
 
 local GridUtils = require(RS.Shared.Modules.GridUtils)
@@ -15,6 +16,10 @@ local buildingsAssets = RS:WaitForChild("Assets"):WaitForChild("Buildings")
 
 type Grid2 = GridUtils.Grid2
 type Building = Building.Building
+export type PlaceBuildingResult = {
+	Success: boolean,
+	Code: "SUCCESS" | "NOT_ENOUGH_CASH" | "INVALID_BUILDING" | "CELL_OCCUPIED" | "CELL_LOCKED",
+}
 
 local BuildServiceServer = {}
 
@@ -94,10 +99,10 @@ function BuildServiceServer.placeBuilding(
 	buildingId: string,
 	gridPos: Grid2,
 	rotation: number
-): ()
+): PlaceBuildingResult
 	if not buildingId or not gridPos or not BuildingDefinitions.Definitions[buildingId] then
 		warn("Invalid building type or grid position")
-		return
+		return { Success = false, Code = "INVALID_BUILDING" }
 	end
 
 	gridPos = GridUtils.normalizeGridPos(gridPos)
@@ -106,16 +111,18 @@ function BuildServiceServer.placeBuilding(
 	local plrCash = DataService:get(plr, "cash")
 	local cost = BuildingDefinitions.Definitions[buildingId].Cost
 	if plrCash < cost then
-		return
+		return { Success = false, Code = "NOT_ENOUGH_CASH" }
 	end
 
 	-- check if can place
-
 	local cellsNeeded = GridUtils.getOccupiedCells(gridPos, BuildingDefinitions.Definitions[buildingId].Size)
 
 	for _, cell in cellsNeeded do
+		if not PlotServiceServer.isCellUnlocked(cell) then
+			return { Success = false, Code = "CELL_LOCKED" }
+		end
 		if placedBuildings[GridUtils.gridKey(cell)] ~= nil then
-			return
+			return { Success = false, Code = "CELL_OCCUPIED" }
 		end
 	end
 
@@ -140,6 +147,8 @@ function BuildServiceServer.placeBuilding(
 		gridZ = gridPos.Z,
 		rotation = rotation,
 	})
+
+	return { Success = true, Code = "SUCCESS" }
 end
 
 function BuildServiceServer.removeBuilding(self: BuildServiceServer, plr: Player, gridPos: Grid2): boolean
@@ -172,9 +181,15 @@ function BuildServiceServer.removeBuilding(self: BuildServiceServer, plr: Player
 
 	buildings[building] = nil
 
-	building:remove()
+	local currentCFrame = building.model:GetPivot()
+	local sinkCFrame = currentCFrame * CFrame.new(0, -4, 0) * CFrame.Angles(0, math.rad(90), 0)
+
+	BuildServiceUtils.tweenModel(building.model, sinkCFrame, function()
+		building:remove()
+	end)
+
 	DataService:update(plr, "cash", function(c)
-		return c + def.Cost
+		return c + def.Cost / 2
 	end)
 
 	self.networker:fireAll("cellsFreed", cells)

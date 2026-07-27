@@ -4,14 +4,72 @@ local React = require(ReplicatedStorage.Packages.React)
 local buildingsAssets = ReplicatedStorage.Assets.Buildings
 
 local createElement = React.createElement
-local useRef, useEffect = React.useRef, React.useEffect
+local useEffect = React.useEffect
+local useRef = React.useRef
+
+-- Definicje wariantów czcionki Montserrat
+local MontserratRegular = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Regular)
+local MontserratMedium = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Medium)
+local MontserratBold = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
 
 type TileProps = {
 	buildingId: string,
 	name: string,
+	description: string,
 	cost: number,
-	onPlace: (buildingId: string) -> any,
+	income: number,
+	upkeep: number,
+	icon: string,
+	onPlace: (buildingId: string) -> (),
 }
+
+local function StatRow(props: { icon: string, label: string, value: string, color: Color3, layoutOrder: number })
+	return createElement("Frame", {
+		Size = UDim2.fromScale(1, 0.28),
+		BackgroundTransparency = 1,
+		LayoutOrder = props.layoutOrder,
+	}, {
+		LeftGroup = createElement("Frame", {
+			Size = UDim2.fromScale(0.6, 1),
+			BackgroundTransparency = 1,
+		}, {
+			List = createElement("UIListLayout", {
+				FillDirection = Enum.FillDirection.Horizontal,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				Padding = UDim.new(0.08, 0),
+			}),
+			Icon = createElement("TextLabel", {
+				Size = UDim2.fromScale(0.2, 1),
+				BackgroundTransparency = 1,
+				Text = props.icon,
+				TextSize = 13,
+				TextColor3 = props.color,
+				FontFace = MontserratBold,
+			}),
+			Label = createElement("TextLabel", {
+				Size = UDim2.fromScale(0.75, 1),
+				BackgroundTransparency = 1,
+				Text = props.label,
+				TextColor3 = Color3.fromHex("#A0B0C0"),
+				FontFace = MontserratMedium,
+				TextSize = 13,
+				TextXAlignment = Enum.TextXAlignment.Left,
+			}),
+		}),
+
+		Value = createElement("TextLabel", {
+			Size = UDim2.fromScale(0.4, 1),
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.fromScale(1, 0),
+			BackgroundTransparency = 1,
+			Text = props.value,
+			TextColor3 = props.color,
+			FontFace = MontserratBold,
+			TextSize = 13,
+			TextXAlignment = Enum.TextXAlignment.Right,
+		}),
+	})
+end
 
 local function BuildingTile(props: TileProps)
 	local viewportRef = useRef(nil)
@@ -24,7 +82,6 @@ local function BuildingTile(props: TileProps)
 
 		local asset = buildingsAssets:FindFirstChild(props.buildingId)
 		if not asset then
-			warn(`Missing building asset: {props.buildingId}`)
 			return
 		end
 
@@ -32,17 +89,13 @@ local function BuildingTile(props: TileProps)
 		model:PivotTo(CFrame.new())
 		model.Parent = viewport
 
-		local boundsCFrame, size = model:GetBoundingBox()
-		local center = boundsCFrame.Position
-		local largestSize = math.max(size.X, size.Y, size.Z)
-
+		local bounds, size = model:GetBoundingBox()
 		local camera = Instance.new("Camera")
-		camera.FieldOfView = 45
+		camera.FieldOfView = 38
 
-		local direction = Vector3.new(1, 0.7, 1).Unit
-		local distance = largestSize * 2
+		local radius = math.max(size.X, size.Y, size.Z) * 1.8
 
-		camera.CFrame = CFrame.lookAt(center + direction * distance, center)
+		camera.CFrame = CFrame.lookAt(bounds.Position + Vector3.new(radius, radius * 0.9, radius), bounds.Position)
 
 		camera.Parent = viewport
 		viewport.CurrentCamera = camera
@@ -54,122 +107,135 @@ local function BuildingTile(props: TileProps)
 	end, { props.buildingId })
 
 	return createElement("Frame", {
-		Size = UDim2.fromScale(0.15, 0.9),
-		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		Size = UDim2.fromScale(0.23, 1),
+		BackgroundColor3 = Color3.fromHex("#1D2733"),
 	}, {
-		Corner = createElement("UICorner", {
-			BottomLeftRadius = UDim.new(0, 0),
-			BottomRightRadius = UDim.new(0, 0),
-			TopLeftRadius = UDim.new(0.2, 0),
-			TopRightRadius = UDim.new(0.2, 0),
-		}),
-		Gradient = createElement("UIGradient", {
-			Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Color3.fromHex("#15ff00")),
-				ColorSequenceKeypoint.new(1, Color3.fromHex("#064b00")),
-			}),
-			Rotation = 60,
-		}),
+		Corner = createElement("UICorner", { CornerRadius = UDim.new(0.05, 0) }),
 		Stroke = createElement("UIStroke", {
-			Color = Color3.fromHex("#064200"),
-			StrokeSizingMode = Enum.StrokeSizingMode.FixedSize,
-			Thickness = 3.1,
+			Color = Color3.fromHex("#2C3A4B"),
+			Thickness = 1,
 		}),
+		Padding = createElement("UIPadding", {
+			PaddingTop = UDim.new(0.04, 0),
+			PaddingBottom = UDim.new(0.04, 0),
+			PaddingLeft = UDim.new(0.05, 0),
+			PaddingRight = UDim.new(0.05, 0),
+		}),
+		List = createElement("UIListLayout", {
+			FillDirection = Enum.FillDirection.Vertical,
+			Padding = UDim.new(0.02, 0),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		}),
+
+		-- Viewport podglądu budynku
 		Viewport = createElement("ViewportFrame", {
 			ref = viewportRef,
+			Size = UDim2.fromScale(1, 0.36),
 			BackgroundTransparency = 1,
-			Size = UDim2.fromScale(0.48, 1),
-			Ambient = Color3.fromRGB(180, 180, 180),
-			LightColor = Color3.fromRGB(255, 255, 255),
+			BorderSizePixel = 0,
+			Ambient = Color3.fromRGB(200, 200, 200),
+			LightColor = Color3.new(1, 1, 1),
+			LayoutOrder = 1,
 		}),
-		RightFrame = createElement("Frame", {
-			AnchorPoint = Vector2.new(1, 0),
+
+		-- Nazwa
+		Title = createElement("TextLabel", {
+			Size = UDim2.fromScale(1, 0.08),
 			BackgroundTransparency = 1,
-			Position = UDim2.fromScale(0.97, 0),
-			Size = UDim2.fromScale(0.5, 1),
+			Text = props.name,
+			TextColor3 = Color3.new(1, 1, 1),
+			FontFace = MontserratBold,
+			TextSize = 15,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			LayoutOrder = 2,
+		}),
+
+		-- Opis
+		Description = createElement("TextLabel", {
+			Size = UDim2.fromScale(1, 0.12),
+			BackgroundTransparency = 1,
+			Text = props.description,
+			TextColor3 = Color3.fromHex("#8A9BAE"),
+			FontFace = MontserratRegular,
+			TextSize = 11,
+			TextWrapped = true,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextYAlignment = Enum.TextYAlignment.Top,
+			LayoutOrder = 3,
+		}),
+
+		-- Kontener Statystyk
+		StatsContainer = createElement("Frame", {
+			Size = UDim2.fromScale(1, 0.22),
+			BackgroundTransparency = 1,
+			LayoutOrder = 4,
 		}, {
-			ListLayout = createElement("UIListLayout", {
-				Padding = UDim.new(0, 8),
+			List = createElement("UIListLayout", {
 				FillDirection = Enum.FillDirection.Vertical,
-				HorizontalAlignment = Enum.HorizontalAlignment.Left,
-				SortOrder = Enum.SortOrder.Name,
+				Padding = UDim.new(0.02, 0),
 			}),
-			aNameLabel = createElement("TextLabel", {
+
+			CostStat = createElement(StatRow, {
+				icon = "$",
+				label = "Cost",
+				value = string.format("$%d", props.cost),
+				color = Color3.fromHex("#4CAF50"),
+				layoutOrder = 1,
+			}),
+
+			IncomeStat = createElement(StatRow, {
+				icon = "📈",
+				label = "Income",
+				value = string.format("$%d /s", props.income),
+				color = Color3.fromHex("#4CAF50"),
+				layoutOrder = 2,
+			}),
+
+			UpkeepStat = createElement(StatRow, {
+				icon = "⚒",
+				label = "Upkeep",
+				value = string.format("$%d /s", props.upkeep),
+				color = Color3.fromHex("#FF9800"),
+				layoutOrder = 3,
+			}),
+		}),
+
+		-- Przycisk Stawiania (Place)
+		PlaceButton = createElement("TextButton", {
+			Size = UDim2.fromScale(1, 0.12),
+			BackgroundColor3 = Color3.fromHex("#2B73E8"),
+			AutoButtonColor = true,
+			Text = "",
+			LayoutOrder = 5,
+			[React.Event.MouseButton1Click] = function()
+				props.onPlace(props.buildingId)
+			end,
+		}, {
+			Corner = createElement("UICorner", { CornerRadius = UDim.new(0.2, 0) }),
+			Layout = createElement("UIListLayout", {
+				FillDirection = Enum.FillDirection.Horizontal,
+				HorizontalAlignment = Enum.HorizontalAlignment.Center,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				Padding = UDim.new(0.05, 0),
+			}),
+			Icon = createElement("TextLabel", {
+				Size = UDim2.fromScale(0.15, 1),
 				BackgroundTransparency = 1,
-				FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold),
-				Text = props.name,
-				TextScaled = false,
-				TextSize = 18,
-				TextWrapped = true,
-				TextXAlignment = Enum.TextXAlignment.Left,
-				Size = UDim2.fromScale(1, 0.3),
-				TextColor3 = Color3.fromRGB(255, 255, 255),
-			}, {
-				Stroke = createElement("UIStroke", {
-					Color = Color3.fromRGB(0, 0, 0),
-					StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize,
-					Thickness = 0.17,
-				}),
-				TextConstraint = createElement("UITextSizeConstraint", {
-					MinTextSize = 12,
-					MaxTextSize = 20,
-				}),
+				Text = "⚒",
+				TextColor3 = Color3.new(1, 1, 1),
+				TextSize = 14,
+				FontFace = MontserratBold,
 			}),
-			bCostLabel = createElement("TextLabel", {
+			Text = createElement("TextLabel", {
+				Size = UDim2.fromScale(0.4, 1),
 				BackgroundTransparency = 1,
-				FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold),
-				Text = "$" .. props.cost,
-				TextScaled = true,
-				TextXAlignment = Enum.TextXAlignment.Left,
-				Size = UDim2.fromScale(1, 0.22),
-				TextColor3 = Color3.fromRGB(255, 255, 255),
-			}, {
-				Stroke = createElement("UIStroke", {
-					Color = Color3.fromRGB(0, 0, 0),
-					StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize,
-					Thickness = 0.12,
-				}),
-				Gradient = createElement("UIGradient", {
-					Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, Color3.fromHex("#ffff00")),
-						ColorSequenceKeypoint.new(1, Color3.fromHex("#15ff00")),
-					}),
-					Rotation = 90,
-				}),
-			}),
-			cBuildBtn = createElement("TextButton", {
-				BackgroundColor3 = Color3.fromRGB(63, 218, 36),
-				Size = UDim2.fromScale(1, 0.3),
-				FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold),
 				Text = "Place",
-				TextColor3 = Color3.fromRGB(255, 255, 255),
-				TextScaled = true,
-				[React.Event.Activated] = function()
-					props.onPlace(props.buildingId)
-				end,
-			}, {
-				Corner = createElement("UICorner", {
-					BottomLeftRadius = UDim.new(0, 0),
-					BottomRightRadius = UDim.new(0, 0),
-					TopLeftRadius = UDim.new(0.3, 0),
-					TopRightRadius = UDim.new(0.3, 0),
-				}),
-				Stroke = createElement("UIStroke", {
-					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-					Color = Color3.fromRGB(0, 0, 0),
-					StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize,
-					Thickness = 0.07,
-				}),
-				Stroke2 = createElement("UIStroke", {
-					ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
-					Color = Color3.fromRGB(0, 0, 0),
-					StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize,
-					Thickness = 0.1,
-				}),
+				TextColor3 = Color3.new(1, 1, 1),
+				FontFace = MontserratBold,
+				TextSize = 14,
 			}),
 		}),
 	})
 end
 
 return BuildingTile
-

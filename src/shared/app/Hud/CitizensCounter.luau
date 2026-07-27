@@ -1,5 +1,4 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local DataService = require(ReplicatedStorage.Packages.DataService).client
 local FormatNumber = require(ReplicatedStorage.Packages.FormatNumber).Simple
 local React = require(ReplicatedStorage.Packages.React)
 local ImageIds = require(ReplicatedStorage.Shared.app.Assets.ImageIds)
@@ -9,13 +8,14 @@ local plr = game.Players.LocalPlayer
 local useState, useEffect = React.useState, React.useEffect
 local createElement = React.createElement
 
+local MontserratBold = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
+
 local function CitizensCounter()
 	local citizens, setCitizens = useState(plr:GetAttribute("Citizens") or 0)
 
 	useEffect(function()
 		local function updateCitizens()
 			local newCitizens = plr:GetAttribute("Citizens") or 0
-
 			setCitizens(newCitizens)
 		end
 
@@ -29,30 +29,23 @@ local function CitizensCounter()
 	end, {})
 
 	return createElement("Frame", {
-		Size = UDim2.fromScale(0.07, 0.05),
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromScale(0.67, 0),
-		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		Position = UDim2.new(0.63, 0, 0, 12),
+		Size = UDim2.new(0, 120, 0, 42),
+		BackgroundColor3 = Color3.fromHex("#121922"),
 	}, {
 		Corner = createElement("UICorner", {
-			BottomLeftRadius = UDim.new(0.2, 0),
-			BottomRightRadius = UDim.new(0.2, 0),
-			TopRightRadius = UDim.new(0, 0),
-			TopLeftRadius = UDim.new(0, 0),
+			CornerRadius = UDim.new(0, 10),
 		}),
 		Stroke = createElement("UIStroke", {
-			StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize,
-			Thickness = 0.06,
-			Color = Color3.fromHex("#002c5e"),
+			Color = Color3.fromHex("#222E3C"),
+			Thickness = 2,
 		}),
-		Gradient = createElement("UIGradient", {
-			Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Color3.fromHex("#00eeff")),
-				ColorSequenceKeypoint.new(1, Color3.fromHex("#0077ff")),
-			}),
-			Rotation = 60,
+		Padding = createElement("UIPadding", {
+			PaddingLeft = UDim.new(0, 12),
+			PaddingRight = UDim.new(0, 12),
 		}),
-		Frame = createElement("Frame", {
+		Container = createElement("Frame", {
 			Size = UDim2.fromScale(1, 1),
 			BackgroundTransparency = 1,
 		}, {
@@ -60,38 +53,24 @@ local function CitizensCounter()
 				FillDirection = Enum.FillDirection.Horizontal,
 				HorizontalAlignment = Enum.HorizontalAlignment.Center,
 				VerticalAlignment = Enum.VerticalAlignment.Center,
-				Padding = UDim.new(0.05, 0),
+				Padding = UDim.new(0, 8),
 			}),
 			ImageLabel = createElement("ImageLabel", {
 				Image = ImageIds.citizens,
-
-				Size = UDim2.fromScale(0.2, 0.7),
+				Size = UDim2.fromOffset(20, 20),
 				BackgroundTransparency = 1,
-
-				ImageTransparency = 0,
-				ImageColor3 = Color3.fromRGB(255, 255, 255),
-				Visible = true,
-
+				ImageColor3 = Color3.fromHex("#8A9BAE"),
 				ScaleType = Enum.ScaleType.Fit,
-				LayoutOrder = 1,
-				ZIndex = 2,
 			}),
 			TextLabel = createElement("TextLabel", {
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Size = UDim2.fromScale(0.3, 0.7),
-				TextScaled = true,
-				TextColor3 = Color3.fromRGB(255, 255, 255),
+				AutomaticSize = Enum.AutomaticSize.X,
+				Size = UDim2.new(0, 0, 1, 0),
 				BackgroundTransparency = 1,
-				TextStrokeTransparency = 1,
-				FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold),
 				Text = FormatNumber.FormatCompact(citizens, ".##"),
+				TextColor3 = Color3.fromHex("#FFFFFF"),
+				FontFace = MontserratBold,
+				TextSize = 18,
 				TextXAlignment = Enum.TextXAlignment.Left,
-			}, {
-				UIStroke = createElement("UIStroke", {
-					Color = Color3.fromHex("#000000"),
-					StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize,
-					Thickness = 0.08,
-				}),
 			}),
 		}),
 	})

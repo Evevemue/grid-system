@@ -17,6 +17,7 @@ export type Props = {
 	hoverScale: number?,
 	pressedScale: number?,
 	tweenInfo: TweenInfo?,
+	children: {},
 
 	onActivated: ((...any) -> ())?,
 
@@ -142,15 +143,15 @@ local function AnimatedButton(props: Props)
 		end
 	end
 
+	local buttonChildren = copyProps(props.children) or {}
+	buttonChildren.Scale = createElement("UIScale", {
+		ref = scaleRef,
+		Scale = 1,
+	})
+
 	return createElement("Frame", wrapperProps, {
-		Button = createElement(props.buttonType or "TextButton", buttonProps, {
-			Scale = createElement("UIScale", {
-				ref = scaleRef,
-				Scale = 1,
-			}),
-		}),
+		Button = createElement(props.buttonType or "TextButton", buttonProps, buttonChildren),
 	})
 end
 
 return AnimatedButton
-

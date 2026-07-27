@@ -2,12 +2,18 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DataService = require(ReplicatedStorage.Packages.DataService).client
 local FormatNumber = require(ReplicatedStorage.Packages.FormatNumber).Simple
 local React = require(ReplicatedStorage.Packages.React)
-local useState, useEffect = React.useState, React.useEffect
+local UITheme = require(ReplicatedStorage.Shared.Modules.UITheme)
 
+local useState, useEffect = React.useState, React.useEffect
 local createElement = React.createElement
+
+local MontserratBold = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
+
+local plr = game.Players.LocalPlayer
 
 local function CashDisplay()
 	local cash, setCash = useState(0)
+	local income, setIncome = useState(0)
 
 	useEffect(function()
 		local initialCash = DataService:get("cash")
@@ -22,52 +28,61 @@ local function CashDisplay()
 		end
 	end, {})
 
+	useEffect(function()
+		setIncome(plr:GetAttribute("IncomePerSecond") or 0)
+		local con = plr:GetAttributeChangedSignal("IncomePerSecond"):Connect(function()
+			setIncome(plr:GetAttribute("IncomePerSecond") or 0)
+		end)
+
+		return function()
+			con:Disconnect()
+		end
+	end, {})
+
 	return createElement("Frame", {
-		Size = UDim2.fromScale(0.2, 0.07),
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromScale(0.5, 0),
-		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		Position = UDim2.new(0.5, 0, 0, 12),
+		Size = UDim2.new(0, 180, 0, 42),
+		BackgroundColor3 = UITheme.Colors.Background,
 	}, {
 		Corner = createElement("UICorner", {
-			BottomLeftRadius = UDim.new(0.2, 0),
-			BottomRightRadius = UDim.new(0.2, 0),
-			TopRightRadius = UDim.new(0, 0),
-			TopLeftRadius = UDim.new(0, 0),
+			CornerRadius = UDim.new(0, 10),
 		}),
 		Stroke = createElement("UIStroke", {
-			StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize,
-			Thickness = 0.06,
-			Color = Color3.fromHex("#002c5e"),
+			Color = UITheme.Colors.PanelBorder,
+			Thickness = 2,
 		}),
-		Gradient = createElement("UIGradient", {
-			Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Color3.fromHex("#00eeff")),
-				ColorSequenceKeypoint.new(1, Color3.fromHex("#0077ff")),
-			}),
-			Rotation = 60,
+		Padding = createElement("UIPadding", {
+			PaddingLeft = UDim.new(0, 12),
+			PaddingRight = UDim.new(0, 12),
 		}),
-		TextLabel = createElement("TextLabel", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(0.9, 0.7),
-			TextScaled = true,
-			TextColor3 = Color3.fromRGB(255, 255, 255),
+		Container = createElement("Frame", {
+			Size = UDim2.fromScale(1, 1),
 			BackgroundTransparency = 1,
-			TextStrokeTransparency = 1,
-			FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold),
-			Text = "$" .. FormatNumber.FormatCompact(cash, ".##"),
 		}, {
-			Gradient = createElement("UIGradient", {
-				Color = ColorSequence.new({
-					ColorSequenceKeypoint.new(0, Color3.fromHex("#ffff00")),
-					ColorSequenceKeypoint.new(1, Color3.fromHex("#15ff00")),
-				}),
-				Rotation = 90,
+			List = createElement("UIListLayout", {
+				FillDirection = Enum.FillDirection.Horizontal,
+				HorizontalAlignment = Enum.HorizontalAlignment.Center,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				Padding = UDim.new(0, 8),
 			}),
-			UIStroke = createElement("UIStroke", {
-				Color = Color3.fromHex("#000000"),
-				StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize,
-				Thickness = 0.08,
+			Icon = createElement("TextLabel", {
+				Size = UDim2.fromOffset(20, 20),
+				BackgroundTransparency = 1,
+				Text = "$",
+				TextColor3 = UITheme.Colors.Green,
+				FontFace = MontserratBold,
+				TextSize = 20,
+			}),
+			TextLabel = createElement("TextLabel", {
+				AutomaticSize = Enum.AutomaticSize.X,
+				Size = UDim2.new(0, 0, 1, 0),
+				BackgroundTransparency = 1,
+				Text = `{FormatNumber.FormatCompact(math.round(cash), ".#")} (+{income}/s)`,
+				TextColor3 = Color3.fromHex("#FFFFFF"),
+				FontFace = MontserratBold,
+				TextSize = 18,
+				TextXAlignment = Enum.TextXAlignment.Left,
 			}),
 		}),
 	})

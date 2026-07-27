@@ -7,7 +7,25 @@ local BuildServiceUtils = {}
 
 local activeTweens = {}
 
-local TWEEN_DURATION = 0.18
+local TWEEN_DURATION = 0.08
+
+local codeTranslations: { [string]: string } = {
+	NOT_ENOUGH_CASH = "Not enough cash!",
+	INVALID_BUILDING = "(THIS IS A BUG) Invalid building!",
+	CELL_OCCUPIED = "Cell occupied",
+	CELL_LOCKED = "You haven't unlocked this plot yet",
+}
+
+function BuildServiceUtils.translateCode(code: string): string?
+	if not code then
+		return nil
+	end
+	if code == "SUCCESS" then
+		return nil
+	else
+		return codeTranslations[code]
+	end
+end
 
 function BuildServiceUtils.createHighlight(): Highlight
 	local highlight = Instance.new("Highlight")
@@ -36,7 +54,7 @@ function BuildServiceUtils.createGhostModel(buildingId: string): Model
 	return ghostModel
 end
 
-function BuildServiceUtils.tweenModel(model: Model, targetCFrame: CFrame): ()
+function BuildServiceUtils.tweenModel(model: Model, targetCFrame: CFrame, onComplete: (() -> ())?): ()
 	local oldTween = activeTweens[model]
 	if oldTween then
 		oldTween:Cancel()
@@ -62,6 +80,10 @@ function BuildServiceUtils.tweenModel(model: Model, targetCFrame: CFrame): ()
 		connection:Disconnect()
 		value:Destroy()
 
+		if onComplete then
+			onComplete()
+		end
+
 		if activeTweens[model] == tween then
 			activeTweens[model] = nil
 		end
@@ -69,4 +91,3 @@ function BuildServiceUtils.tweenModel(model: Model, targetCFrame: CFrame): ()
 end
 
 return table.freeze(BuildServiceUtils)
-

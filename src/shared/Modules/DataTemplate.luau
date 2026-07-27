@@ -1,5 +1,5 @@
 return {
-	cash = 5000,
+	cash = 800,
 	buildings = {},
+	unlockedPlots = {},
 }
-

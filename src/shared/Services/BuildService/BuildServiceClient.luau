@@ -11,6 +11,7 @@ local Networker = require(RS.Packages.Networker)
 local BuildServiceUtils = require(RS.Shared.Services.BuildService.BuildServiceUtils)
 local GridUtils = require(RS.Shared.Modules.GridUtils)
 local BuildingDefinitions = require(ReplicatedStorage.Shared.Modules.BuildingDefinitions)
+local ToastManager = require(ReplicatedStorage.Shared.Modules.ToastManager)
 local plr = game.Players.LocalPlayer
 local mouse: Mouse = plr:GetMouse()
 
@@ -22,9 +23,9 @@ export type BuildMode = "None" | "Placing" | "Destroying"
 
 local currentGridPos: Grid2? = nil
 
-local selectedbuildingId: string? = nil
+local selectedBuildingId: string? = nil
 
-local oldGhostPos: string
+local lastGhostKey: string
 
 local localOccupiedCells: { [string]: boolean } = {}
 
@@ -36,7 +37,15 @@ local currentRotation: number = 0
 local destroyHighlight: Highlight? = nil
 local highlightedBuilding: Model? = nil
 
-local isDestroying: boolean = false
+local PLACE_DEBOUNCE = 0.1
+local lastPlaceTime: number = 0
+
+local buildState = {
+	isDestroying = false,
+	isPlacing = false,
+}
+
+local isMouseDown: boolean = false
 
 local modeChangedEvent = Instance.new("BindableEvent")
 
@@ -58,8 +67,6 @@ function BuildServiceClient.init(self: BuildServiceClient): ()
 
 	self.janitor:Add(destroyHighlight)
 
-	self:toggleDestroying()
-
 	CAS:BindAction(
 		"RotateBuilding",
 		function(actionName: string, inputState: Enum.UserInputState, inputObject: InputObject)
@@ -78,10 +85,10 @@ function BuildServiceClient.init(self: BuildServiceClient): ()
 	)
 
 	self.janitor:Add(RunService.RenderStepped:Connect(function()
-		if isDestroying then
+		if buildState.isDestroying then
 			self:updateDestroyHighlight()
 		elseif ghost then
-			self.updateGhostPosition(ghost)
+			self:updateGhostPosition(ghost)
 		end
 	end))
 
@@ -90,18 +97,46 @@ function BuildServiceClient.init(self: BuildServiceClient): ()
 			return
 		end
 		if input.UserInputType == Enum.UserInputType.MouseButton1 then
-			if isDestroying and highlightedBuilding then
+			isMouseDown = true
+
+			if buildState.isDestroying and highlightedBuilding then
 				local gridX = highlightedBuilding:GetAttribute("GridX")
 				local gridZ = highlightedBuilding:GetAttribute("GridZ")
 				self.networker:fire("removeBuilding", { X = gridX, Z = gridZ })
 			end
 
-			if not selectedbuildingId then
-				return
-			end
-			self.networker:fire("placeBuilding", selectedbuildingId, currentGridPos, currentRotation)
+			self:attemptPlace()
 		end
 	end))
+
+	self.janitor:Add(UIS.InputEnded:Connect(function(input, processed)
+		if processed then
+			return
+		end
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+			isMouseDown = false
+		end
+	end))
+end
+
+function BuildServiceClient.attemptPlace(self: BuildServiceClient): ()
+	if not selectedBuildingId or buildState.isPlacing then
+		return
+	end
+
+	if os.clock() - lastPlaceTime < PLACE_DEBOUNCE then
+		return
+	end
+	lastPlaceTime = os.clock()	
+
+	buildState.isPlacing = true
+	local result = self.networker:fetch("placeBuilding", selectedBuildingId, currentGridPos, currentRotation)
+	buildState.isPlacing = false
+
+	if not result.Success and result.Code and result.Code ~= "CELL_OCCUPIED" then
+		local translatedCode = BuildServiceUtils.translateCode(result.Code)
+		ToastManager.show(translatedCode)
+	end
 end
 
 function BuildServiceClient:getMode(): BuildMode
@@ -117,9 +152,14 @@ local function setMode(newMode: BuildMode)
 	modeChangedEvent:Fire(newMode)
 end
 
-function BuildServiceClient:stopBuilding(...)
-	isDestroying = false
-	selectedbuildingId = nil
+function BuildServiceClient.stopBuilding(
+	_self: BuildServiceClient,
+	_actionName: string?,
+	_inputState: Enum.UserInputState?,
+	_inputObject: InputObject?
+)
+	buildState.isDestroying = false
+	selectedBuildingId = nil
 	highlightedBuilding = nil
 
 	if ghost then
@@ -150,8 +190,8 @@ local function getTargetBuilding(): Model?
 end
 
 function BuildServiceClient.toggleDestroying(self: BuildServiceClient): ()
-	if isDestroying then
-		isDestroying = false
+	if buildState.isDestroying then
+		buildState.isDestroying = false
 		if destroyHighlight then
 			destroyHighlight.Adornee = nil
 			destroyHighlight.Enabled = false
@@ -160,8 +200,8 @@ function BuildServiceClient.toggleDestroying(self: BuildServiceClient): ()
 		return
 	end
 
-	isDestroying = true
-	selectedbuildingId = nil
+	buildState.isDestroying = true
+	selectedBuildingId = nil
 
 	if ghost then
 		ghost:Destroy()
@@ -206,24 +246,24 @@ function BuildServiceClient.handleRotate(_self: BuildServiceClient, _actionName,
 	currentRotation = (currentRotation + 90) % 360
 end
 
-function BuildServiceClient.updateGhostPosition(ghostModel: Model): ()
-	if not selectedbuildingId then
+function BuildServiceClient.updateGhostPosition(self: BuildServiceClient, ghostModel: Model): ()
+	if not selectedBuildingId then
 		return
 	end
 	local mousePos = mouse.Hit.Position
 
-	local size = BuildingDefinitions.Definitions[selectedbuildingId].Size
+	local size = BuildingDefinitions.Definitions[selectedBuildingId].Size
 	currentGridPos = GridUtils.getBuildingOrigin(mousePos, size)
 	if not currentGridPos then
 		return
 	end
 
 	local newGhostPos = GridUtils.gridKey(currentGridPos)
-	if oldGhostPos == newGhostPos and oldRotation == currentRotation then
+	if lastGhostKey == newGhostPos and oldRotation == currentRotation then
 		return
 	end
 
-	oldGhostPos = newGhostPos
+	lastGhostKey = newGhostPos
 	oldRotation = currentRotation
 
 	local worldPos = GridUtils.originToCenterWorld(currentGridPos, size)
@@ -231,7 +271,7 @@ function BuildServiceClient.updateGhostPosition(ghostModel: Model): ()
 	BuildServiceUtils.tweenModel(ghostModel, CFrame.new(worldPos) * CFrame.Angles(0, rotationRad, 0))
 
 	local cellsNeeded =
-		GridUtils.getOccupiedCells(currentGridPos, BuildingDefinitions.Definitions[selectedbuildingId].Size)
+		GridUtils.getOccupiedCells(currentGridPos, BuildingDefinitions.Definitions[selectedBuildingId].Size)
 
 	local blocked = false
 	for _, cell in cellsNeeded do
@@ -242,17 +282,24 @@ function BuildServiceClient.updateGhostPosition(ghostModel: Model): ()
 	end
 
 	setGhostColor(ghostModel, blocked)
+
+	if isMouseDown and currentMode == "Placing" then
+		self:attemptPlace()
+	end
 end
 
 function BuildServiceClient.switchBuilding(self: BuildServiceClient, buildingId: string): ()
-	if isDestroying then
-		isDestroying = false
+	if buildState.isDestroying then
+		buildState.isDestroying = false
 	end
-	if buildingId == selectedbuildingId then
+	if buildingId == selectedBuildingId then
 		return
 	end
 
-	selectedbuildingId = buildingId
+	selectedBuildingId = buildingId
+	lastGhostKey = ""
+	oldRotation = -1
+	isMouseDown = false
 
 	setMode("Placing")
 
@@ -272,7 +319,7 @@ end
 
 function BuildServiceClient.cellsFreed(_self, cells: { Grid2 }): ()
 	for _, cell in cells do
-		localOccupiedCells[GridUtils.gridKey(cell)] = false
+		localOccupiedCells[GridUtils.gridKey(cell)] = nil
 	end
 end
 
