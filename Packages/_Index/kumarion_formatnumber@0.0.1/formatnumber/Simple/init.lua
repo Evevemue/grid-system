@@ -5,6 +5,13 @@ local COMPACT_SUFFIX = {
 	"M",
 	"B",
 	"T",
+	"Qa",
+	"Qi",
+	"Sx",
+	"Sp",
+	"Oc",
+	"No",
+	"Dc",
 }
 local CACHED_SKELETON_SETTINGS = true
 --

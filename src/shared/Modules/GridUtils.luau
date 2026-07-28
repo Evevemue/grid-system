@@ -8,6 +8,8 @@ export type Grid2 = {
 
 local GridUtils = {}
 
+GridUtils.CELL_SIZE = CELL_SIZE
+
 local function normalizeCoordinate(value: number): number
 	value = math.round(value)
 
@@ -90,6 +92,40 @@ function GridUtils.originToCenterWorld(originGridPos: Grid2, size: Grid2): Vecto
 	local centerX = (originGridPos.X + size.X / 2) * CELL_SIZE
 	local centerZ = (originGridPos.Z + size.Z / 2) * CELL_SIZE
 	return Vector3.new(centerX, 0, centerZ)
+end
+
+function GridUtils.isCellInsideRectangle(cell: Grid2, origin: Grid2, size: Grid2): boolean
+	return cell.X >= origin.X and cell.X < origin.X + size.X and cell.Z >= origin.Z and cell.Z < origin.Z + size.Z
+end
+
+function GridUtils.getCellsInRadius(centerGridPos: Grid2, size: Grid2, radius: number): { Grid2 }
+	local cells = {}
+	local seen = {}
+
+	radius *= CELL_SIZE
+
+	local occupiedCells = GridUtils.getOccupiedCells(centerGridPos, size)
+
+	for _, cell in occupiedCells do
+		for x = -radius, radius do
+			for z = -radius, radius do
+				if x ~= 0 or z ~= 0 then
+					local worldX = cell.X + x
+					local worldZ = cell.Z + z
+					local key = worldX .. "," .. worldZ
+					if not seen[key] then
+						seen[key] = true
+						table.insert(cells, {
+							X = cell.X + x,
+							Z = cell.Z + z,
+						})
+					end
+				end
+			end
+		end
+	end
+
+	return cells
 end
 
 return table.freeze(GridUtils)

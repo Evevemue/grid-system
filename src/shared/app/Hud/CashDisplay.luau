@@ -39,6 +39,9 @@ local function CashDisplay()
 		end
 	end, {})
 
+	local roundedIncome = math.round(income * 10) / 10
+	local incomeText = string.format("%s$%.1f/s", roundedIncome >= 0 and "+" or "-", math.abs(roundedIncome))
+
 	return createElement("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 12),
@@ -78,7 +81,7 @@ local function CashDisplay()
 				AutomaticSize = Enum.AutomaticSize.X,
 				Size = UDim2.new(0, 0, 1, 0),
 				BackgroundTransparency = 1,
-				Text = `{FormatNumber.FormatCompact(math.round(cash), ".#")} (+{income}/s)`,
+				Text = `{FormatNumber.FormatCompact(math.round(cash), ".#")} ({incomeText})`,
 				TextColor3 = Color3.fromHex("#FFFFFF"),
 				FontFace = MontserratBold,
 				TextSize = 18,

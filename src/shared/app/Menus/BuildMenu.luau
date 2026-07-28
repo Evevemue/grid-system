@@ -165,8 +165,8 @@ return function()
 			continue
 		end
 
-		local income = if def.Economy then def.Economy.IncomePerSecond or 0 else 0
-		local upkeep = if def.Economy then def.Economy.UpkeepPerSecond or 0 else 0
+		local income = if def.Economy then def.Economy.BaseIncome or 0 else 0
+		local upkeep = if def.Economy then def.Economy.Upkeep or 0 else 0
 
 		tileChildren[`Building_{def.Id}`] = createElement(BuildingTile, {
 			buildingId = def.Id,

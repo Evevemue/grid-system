@@ -1,6 +1,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local React = require(ReplicatedStorage.Packages.React)
+local UITheme = require(ReplicatedStorage.Shared.Modules.UITheme)
 
 local useState = React.useState
 local useEffect = React.useEffect
@@ -23,11 +24,9 @@ local NAV_ITEMS: { { Id: MenuId, Icon: string } } = {
 }
 
 return function()
-	-- TUTAJ JEST KLUCZ: Domyślnie menu jest ukryte (nil)
 	local activeMenu, setActiveMenu = useState(nil :: MenuId?)
 	local scale, setScale = useState(1)
 
-	-- Skalowanie interfejsu (UIScale)
 	useEffect(function()
 		local function updateScale()
 			local viewportSize = Camera.ViewportSize
@@ -62,20 +61,20 @@ return function()
 				LayoutOrder = i,
 			},
 			buttonProps = {
-				BackgroundColor3 = if isActive then Color3.fromHex("#2B73E8") else Color3.fromHex("#121922"),
+				BackgroundColor3 = if isActive then Color3.fromHex("#2B73E8") else UITheme.Colors.Background,
 				Text = "",
 			},
 			onActivated = function()
 				setActiveMenu(function(prev)
-					-- Kliknięcie w otwarte menu zamyka je (ustawia nil), kliknięcie w inne zmienia menu
 					return if prev == item.Id then nil else item.Id
 				end)
 			end,
 		}, {
 			Corner = createElement("UICorner", { CornerRadius = UDim.new(0.25, 0) }),
 			Stroke = createElement("UIStroke", {
-				Color = if isActive then Color3.fromHex("#4C8EFF") else Color3.fromHex("#222E3C"),
+				Color = if isActive then Color3.fromHex("#4C8EFF") else UITheme.Colors.PanelBorder,
 				Thickness = 2,
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 			}),
 			Icon = createElement("TextLabel", {
 				Size = UDim2.fromScale(1, 1),
@@ -91,7 +90,6 @@ return function()
 	}, {
 		Scale = createElement("UIScale", { Scale = scale }),
 
-		-- Pasek z przyciskami po lewej stronie
 		LeftNavBar = createElement("Frame", {
 			AnchorPoint = Vector2.new(0, 0.5),
 			Position = UDim2.fromScale(0.02, 0.5),
@@ -100,7 +98,6 @@ return function()
 			BackgroundTransparency = 1,
 		}, navChildren),
 
-		-- BuildMenu wyrenderuje się TYLKO gdy activeMenu == "Build"
 		BuildMenuPanel = activeMenu == "Build" and createElement(BuildMenu) or nil,
 	})
 end

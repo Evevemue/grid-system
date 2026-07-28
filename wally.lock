@@ -3,9 +3,14 @@
 registry = "test"
 
 [[package]]
+name = "chriscerie/react-spring"
+version = "2.0.0"
+dependencies = [["Promise", "evaera/promise@4.0.0"], ["React", "jsdotlua/react@17.2.1"], ["ReactRoblox", "jsdotlua/react-roblox@17.2.1"], ["TestEZ", "roblox/testez@0.4.1"]]
+
+[[package]]
 name = "damia/grid-system"
 version = "0.1.0"
-dependencies = [["DataService", "leifstout/dataservice@1.0.0"], ["FormatNumber", "kumarion/formatnumber@0.0.1"], ["Janitor", "howmanysmall/janitor@1.18.3"], ["Networker", "leifstout/networker@0.3.1"], ["React", "jsdotlua/react@17.2.1"], ["ReactRoblox", "jsdotlua/react-roblox@17.2.1"], ["RoactMotion", "prooheckcp/roactmotion@0.1.11"]]
+dependencies = [["DataService", "leifstout/dataservice@1.0.0"], ["FormatNumber", "kumarion/formatnumber@0.0.1"], ["Janitor", "howmanysmall/janitor@1.18.3"], ["Networker", "leifstout/networker@0.3.1"], ["React", "jsdotlua/react@17.2.1"], ["ReactRoblox", "jsdotlua/react-roblox@17.2.1"], ["ReactSpring", "chriscerie/react-spring@2.0.0"], ["RoactMotion", "prooheckcp/roactmotion@0.1.11"]]
 
 [[package]]
 name = "evaera/promise"
@@ -130,6 +135,11 @@ dependencies = []
 [[package]]
 name = "prooheckcp/roactmotion"
 version = "0.1.11"
+dependencies = []
+
+[[package]]
+name = "roblox/testez"
+version = "0.4.1"
 dependencies = []
 
 [[package]]

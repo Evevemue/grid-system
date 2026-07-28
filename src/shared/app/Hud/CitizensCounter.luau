@@ -30,7 +30,7 @@ local function CitizensCounter()
 
 	return createElement("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.63, 0, 0, 12),
+		Position = UDim2.new(0.66, 0, 0, 12),
 		Size = UDim2.new(0, 120, 0, 42),
 		BackgroundColor3 = Color3.fromHex("#121922"),
 	}, {

@@ -10,8 +10,11 @@ local Networker = require(RS.Packages.Networker)
 
 local BuildServiceUtils = require(RS.Shared.Services.BuildService.BuildServiceUtils)
 local GridUtils = require(RS.Shared.Modules.GridUtils)
+local DataService = require(ReplicatedStorage.Packages.DataService).client
 local BuildingDefinitions = require(ReplicatedStorage.Shared.Modules.BuildingDefinitions)
 local ToastManager = require(ReplicatedStorage.Shared.Modules.ToastManager)
+local AudioServiceClient = require(ReplicatedStorage.Shared.Services.AudioService.AudioServiceClient)
+local PlotServiceUtils = require(ReplicatedStorage.Shared.Services.PlotService.PlotServiceUtils)
 local plr = game.Players.LocalPlayer
 local mouse: Mouse = plr:GetMouse()
 
@@ -103,6 +106,7 @@ function BuildServiceClient.init(self: BuildServiceClient): ()
 				local gridX = highlightedBuilding:GetAttribute("GridX")
 				local gridZ = highlightedBuilding:GetAttribute("GridZ")
 				self.networker:fire("removeBuilding", { X = gridX, Z = gridZ })
+				AudioServiceClient.play("RemoveBuilding")
 			end
 
 			self:attemptPlace()
@@ -127,13 +131,19 @@ function BuildServiceClient.attemptPlace(self: BuildServiceClient): ()
 	if os.clock() - lastPlaceTime < PLACE_DEBOUNCE then
 		return
 	end
-	lastPlaceTime = os.clock()	
+	lastPlaceTime = os.clock()
 
 	buildState.isPlacing = true
 	local result = self.networker:fetch("placeBuilding", selectedBuildingId, currentGridPos, currentRotation)
 	buildState.isPlacing = false
 
-	if not result.Success and result.Code and result.Code ~= "CELL_OCCUPIED" then
+	if not result.Success then
+		AudioServiceClient.play("CannotPlace")
+	else
+		AudioServiceClient.play("PlaceBuilding")
+	end
+
+	if not result.Success and result.Code then
 		local translatedCode = BuildServiceUtils.translateCode(result.Code)
 		ToastManager.show(translatedCode)
 	end
@@ -233,8 +243,36 @@ local function setGhostColor(ghostModel: Model, blocked: boolean): ()
 	local color = if blocked then Color3.fromRGB(255, 0, 0) else Color3.fromRGB(0, 255, 0)
 
 	for _, part in ghostModel:GetDescendants() do
-		if part:IsA("BasePart") and part.Name ~= "Bounds" then
+		if part:IsA("BasePart") and part.Name ~= "Bounds" and part.Name ~= "POLLUTION_GHOST" then
 			part.Color = color
+		end
+	end
+end
+
+local function updateHelper(ghostModel: Model, def: BuildingDefinitions.BuildingDefinition)
+	local pollutionGhost = ghostModel:FindFirstChild("POLLUTION_GHOST")
+	if def.Industrial then
+		local pollutionRadius = def.Industrial.PollutionRadius
+		if not pollutionGhost then
+			pollutionGhost = Instance.new("Part")
+			pollutionGhost.Name = "POLLUTION_GHOST"
+			pollutionGhost.Anchored = true
+			pollutionGhost.CanCollide = false
+			pollutionGhost.CanTouch = false
+			pollutionGhost.CanQuery = false
+			pollutionGhost.Color = Color3.fromRGB(160, 14, 128)
+			pollutionGhost.Transparency = 0.5
+			pollutionGhost.Material = Enum.Material.SmoothPlastic
+			pollutionGhost.Parent = ghostModel
+		end
+		local sizeX = def.Size.X * GridUtils.CELL_SIZE + pollutionRadius * GridUtils.CELL_SIZE * 4
+		local sizeZ = def.Size.Z * GridUtils.CELL_SIZE + pollutionRadius * GridUtils.CELL_SIZE * 4
+		pollutionGhost.Size = Vector3.new(sizeX, 0.5, sizeZ)
+		local cf = ghostModel:GetPivot()
+		pollutionGhost.CFrame = CFrame.new(Vector3.new(cf.Position.X, 0.25, cf.Position.Z)) * cf.Rotation
+	else
+		if pollutionGhost then
+			pollutionGhost:Destroy()
 		end
 	end
 end
@@ -273,15 +311,24 @@ function BuildServiceClient.updateGhostPosition(self: BuildServiceClient, ghostM
 	local cellsNeeded =
 		GridUtils.getOccupiedCells(currentGridPos, BuildingDefinitions.Definitions[selectedBuildingId].Size)
 
+	local unlockedPlots = DataService:get("unlockedPlots")
+
 	local blocked = false
 	for _, cell in cellsNeeded do
 		if localOccupiedCells[GridUtils.gridKey(cell)] == true then
 			blocked = true
 			break
 		end
+		if not PlotServiceUtils.isCellUnlocked(cell, unlockedPlots) then
+			blocked = true
+			break
+		end
 	end
 
 	setGhostColor(ghostModel, blocked)
+
+	local def = BuildingDefinitions.Definitions[selectedBuildingId]
+	updateHelper(ghostModel, def)
 
 	if isMouseDown and currentMode == "Placing" then
 		self:attemptPlace()

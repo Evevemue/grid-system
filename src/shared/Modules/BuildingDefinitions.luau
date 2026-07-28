@@ -10,8 +10,8 @@ export type BuildingDefinition = {
 	Size: Grid2,
 
 	Economy: {
-		IncomePerSecond: number?,
-		UpkeepPerSecond: number?,
+		BaseIncome: number?,
+		Upkeep: number?,
 	}?,
 
 	Residential: {
@@ -19,13 +19,15 @@ export type BuildingDefinition = {
 	}?,
 
 	Commercial: {
-		Jobs: number,
-		GoodsConsumption: number,
+		RequiredWorkers: number,
+		RequiredGoods: number,
 	}?,
 
 	Industrial: {
-		Jobs: number,
+		RequiredWorkers: number,
 		GoodsProduction: number,
+
+		PollutionRadius: number,
 	}?,
 
 	Road: {}?,
@@ -39,12 +41,12 @@ local Definitions: { [string]: BuildingDefinition } = {
 		Size = { X = 1, Z = 1 },
 
 		Economy = {
-			IncomePerSecond = 2,
-			UpkeepPerSecond = 0,
+			BaseIncome = 2,
+			Upkeep = 0,
 		},
 
 		Residential = {
-			Residents = 2,
+			Residents = 1,
 		},
 	},
 
@@ -55,8 +57,8 @@ local Definitions: { [string]: BuildingDefinition } = {
 		Size = { X = 2, Z = 2 },
 
 		Economy = {
-			IncomePerSecond = 2,
-			UpkeepPerSecond = 0,
+			BaseIncome = 2,
+			Upkeep = 0,
 		},
 
 		Residential = {
@@ -71,13 +73,13 @@ local Definitions: { [string]: BuildingDefinition } = {
 		Size = { X = 1, Z = 1 },
 
 		Economy = {
-			IncomePerSecond = 5,
-			UpkeepPerSecond = 1,
+			BaseIncome = 5,
+			Upkeep = 1,
 		},
 
 		Commercial = {
-			Jobs = 2,
-			GoodsConsumption = 1,
+			RequiredWorkers = 2,
+			RequiredGoods = 1,
 		},
 	},
 
@@ -88,13 +90,15 @@ local Definitions: { [string]: BuildingDefinition } = {
 		Size = { X = 2, Z = 2 },
 
 		Economy = {
-			IncomePerSecond = 8,
-			UpkeepPerSecond = 3,
+			BaseIncome = 8,
+			Upkeep = 3,
 		},
 
 		Industrial = {
-			Jobs = 4,
+			RequiredWorkers = 4,
 			GoodsProduction = 2,
+
+			PollutionRadius = 3,
 		},
 	},
 

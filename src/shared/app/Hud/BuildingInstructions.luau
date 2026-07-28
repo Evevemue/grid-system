@@ -1,5 +1,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local React = require(ReplicatedStorage.Packages.React)
+local UITheme = require(ReplicatedStorage.Shared.Modules.UITheme)
 local BuildServiceClient = require(ReplicatedStorage.Shared.Services.BuildService.BuildServiceClient)
 
 local useState, useEffect = React.useState, React.useEffect
@@ -20,10 +21,10 @@ return function()
 
 	return createElement("Frame", {
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.fromScale(0, 0.5),
+		Position = UDim2.fromScale(0, 0.35),
 		Size = UDim2.fromScale(0.13, 0.1),
-		BackgroundTransparency = 0.6,
-		BackgroundColor3 = Color3.fromRGB(63, 63, 63),
+		BackgroundTransparency = 0.3,
+		BackgroundColor3 = UITheme.Colors.Background,
 		Visible = visible,
 	}, {
 		UICorner = createElement("UICorner", {
@@ -55,7 +56,7 @@ return function()
 		}),
 		Stroke = createElement("UIStroke", {
 			Thickness = 2,
+			Color = UITheme.Colors.PanelBorder,
 		}),
 	})
 end
-
